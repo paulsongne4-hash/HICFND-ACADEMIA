@@ -521,3 +521,48 @@ footer.site{background:linear-gradient(180deg,#fff,#fdf7e7)}
   .course:hover .course-visual{transform:none}
   .grid-5 .card:hover,.course:hover{transform:none}
 }
+
+/* ===== Lot Motion + GSAP léger hero (2026-12-30) =====
+   Direction : objet central héros (médaillon logo exact), typographie
+   géante masquée derrière, chips flottantes en profondeur. Identité
+   bleu nuit / crème / or inchangée. Transform/opacity uniquement. */
+/* Entrée cinématique CSS dès le premier rendu (aucun flash JS) */
+@keyframes heroRise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.hero .badge{animation:heroRise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-line{display:block;animation:heroRise .85s cubic-bezier(.2,.7,.2,1) both}
+.hero-line:nth-child(2){animation-delay:.12s}
+.hero-line:nth-child(3){animation-delay:.24s}
+.hero p.lead{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .38s both}
+.hero-cta{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .5s both}
+.hero-points{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .62s both}
+/* Mots géants derrière le logo (décoratifs, slogan officiel) */
+.hero-giant{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hero-giant span{position:absolute;top:19%;right:-7%;font-family:var(--serif);font-weight:800;font-size:clamp(84px,11.5vw,180px);line-height:1;letter-spacing:.01em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(240,217,140,.22);opacity:0;will-change:transform,opacity}
+.hero-giant span:first-child{opacity:1}
+.hero-in{z-index:1}
+/* Quand GSAP pilote, les cycles CSS concurrents s'effacent (transform) */
+.hero-gsap .eclat,.hero-gsap .hero-definition,.hero-gsap .float-chip{animation:none}
+.hero-gsap .eclat{opacity:0}
+.hero-gsap .float-chip{will-change:transform}
+.hero-gsap .hero-art{will-change:transform}
+/* CTA pilule sombre bien visible, cible tactile confortable */
+.hero-cta .btn{border-radius:999px;padding:15px 28px;min-height:52px}
+@media(max-width:880px){
+  .hero-giant span{top:9%;right:-20%;font-size:clamp(58px,17vw,100px);-webkit-text-stroke:1px rgba(240,217,140,.15)}
+}
+/* Header mobile : aucun débordement, Se connecter toujours visible */
+@media(max-width:560px){
+  .header-in{gap:8px;padding:8px 12px}
+  .brand{gap:7px}
+  .brand .crest-logo{width:40px!important;height:40px!important}
+  .brand-txt b{font-size:14.5px}
+  .brand-txt span{font-size:8px;letter-spacing:.26em}
+  .header-actions{gap:9px}
+  .header-actions .login-link{font-size:13px;white-space:nowrap}
+  .header-actions .btn{padding:8px 11px;font-size:12.5px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero .badge,.hero-line,.hero p.lead,.hero-cta,.hero-points{animation:none}
+  .hero-giant span{opacity:0}
+  .hero-giant span:first-child{opacity:.55}
+}

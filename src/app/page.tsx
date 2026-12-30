@@ -2,6 +2,7 @@ import { FORMATIONS } from "@/lib/config";
 import { Shell, Icon } from "@/components/ui";
 import { CourseCard } from "@/components/course-card";
 import { CertVerify } from "@/components/cert-verify";
+import { HeroMotion } from "@/components/hero-motion";
 import { LOGO_ACADEMIA } from "@/lib/logos";
 
 const FAQ = [
@@ -74,12 +75,18 @@ export default function Page() {
     <Shell>
       <main>
         <section className="hero">
+          {/* Typographie géante décorative derrière le médaillon logo :
+              slogan officiel, révélé au scroll (GSAP scrub, voir hero-motion). */}
+          <div className="hero-giant" aria-hidden="true">
+            <span>APPRENDRE</span><span>ÉVOLUER</span><span>CONSTRUIRE</span>
+          </div>
           <div className="hero-in">
             <div>
               <span className="badge">BIENVENUE CHEZ HICFND ACADEMIA</span>
               <h1 className="hero-title">
-                APPRENEZ AUJOURD&apos;HUI.<br />MAÎTRISEZ LE NUMÉRIQUE.<br />
-                <span className="gold">CONSTRUISEZ VOTRE AVENIR.</span>
+                <span className="hero-line">APPRENEZ AUJOURD&apos;HUI.</span>
+                <span className="hero-line">MAÎTRISEZ LE NUMÉRIQUE.</span>
+                <span className="hero-line gold">CONSTRUISEZ VOTRE AVENIR.</span>
               </h1>
               <p className="lead">
                 HICFND ACADEMIA est une institution de formation tournée vers l&apos;avenir.
@@ -104,6 +111,7 @@ export default function Page() {
               <HeroArt />
             </div>
           </div>
+          <HeroMotion />
         </section>
 
         <div className="marquee" aria-hidden="true"><div className="marquee-track">
