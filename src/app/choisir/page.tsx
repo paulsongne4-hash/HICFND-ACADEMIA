@@ -24,7 +24,7 @@ export default function Page() {
 
   return (
     <SimplePage kicker="VOTRE PARCOURS" title="Choisir mes formations"
-      lead="Sélectionnez vos formations à la carte, ou un pack. Le total se calcule automatiquement. Le paiement se fait par mobile money ou carte bancaire.">
+      lead="Sélectionnez vos formations à la carte, ou un pack. Le total se calcule automatiquement. Paiement sécurisé SasPay (mobile money et carte bancaire).">
       <div className="panel">
         <h2>Nos formules</h2>
         <label className={"choice" + (pack === "essentiel" ? " sel" : "")}>

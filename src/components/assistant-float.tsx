@@ -1,17 +1,13 @@
 "use client";
 import { useState } from "react";
+import { LOGO_IA } from "@/lib/logos";
 
-function Crest({ size = 52 }: { size?: number }) {
+function LogoIA({ size = 52 }: { size?: number }) {
   return (
-    <span className="crest" style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 48 48" width={size * 0.82} height={size * 0.82} fill="none">
-        <path d="M24 4l13 4v11c0 9-5.5 15.5-13 19C16.5 34.5 11 28 11 19V8z" fill="#0a1c44" stroke="#c9a227" strokeWidth="1.6" />
-        <path d="M15 30c3-1.6 6-1.6 9 .4 3-2 6-2 9-.4V19c-3-1.6-6-1.6-9 .4-3-2-6-2-9-.4z" fill="#f7efdb" stroke="#c9a227" strokeWidth="1.2" />
-        <path d="M13 13l11-4.5L35 13l-11 4.5z" fill="#12245c" stroke="#e6c65c" strokeWidth="1.2" />
-        <path d="M35 13v6" stroke="#e6c65c" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="35" cy="20.5" r="1.6" fill="#e6c65c" />
-      </svg>
-    </span>
+    // Logo officiel de l'assistant IA HICFND, fourni par l'administration.
+    <img className="crest crest-logo" src={LOGO_IA}
+      alt="Logo assistant IA HICFND" width={size} height={size}
+      style={{ width: size, height: size }} />
   );
 }
 
@@ -46,13 +42,13 @@ export function AssistantFloat() {
     <>
       <button type="button" className="ia-float" aria-label="Assistant IA HICFND"
         onClick={() => setOpen((o) => !o)}>
-        <Crest size={54} />
+        <LogoIA size={58} />
         <span>IA</span>
       </button>
       {open && (
         <div className="ia-panel" role="dialog" aria-label="Assistant IA">
           <div className="ia-head">
-            <Crest size={40} />
+            <LogoIA size={42} />
             <div><b>Assistant IA</b><small>HICFND ACADEMIA — Assister • Comprendre • Innover</small></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Fermer">×</button>
           </div>

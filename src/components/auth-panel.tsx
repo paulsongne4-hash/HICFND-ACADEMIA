@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { supabaseBrowser, AUTH_NOT_CONFIGURED } from "@/lib/supabase-browser";
+import { LOGO_ACADEMIA } from "@/lib/logos";
 
 // Règle HICFND ACADEMIA :
 // - Inscription : formulaire COMPLET (nom, e-mail, téléphone, pays, ville,
@@ -44,6 +45,17 @@ function PasswordField({ label, value, onChange, autoComplete, placeholder }: {
         <Eye show={show} onToggle={() => setShow(!show)} label={label.toLowerCase()} />
       </div>
     </div>
+  );
+}
+
+function GoogleG() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+      <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+    </svg>
   );
 }
 
@@ -204,15 +216,39 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     const sb = supabaseBrowser();
     if (!sb) return setMsg(AUTH_NOT_CONFIGURED);
     setBusy(true); setMsg("");
-    const { error } = await sb.auth.signInWithOAuth({
+    const { data, error } = await sb.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + "/auth/callback" },
+      options: {
+        redirectTo: "https://hifnd-academia.vercel.app/auth/callback",
+        skipBrowserRedirect: true,
+      },
     });
-    if (error) { setBusy(false); setMsg("Google impossible : " + error.message); }
+    if (error || !data?.url) {
+      setBusy(false);
+      return setMsg("La connexion Google est en cours d'activation par l'administration. Utilisez pour le moment votre e-mail et votre mot de passe, ou votre code d'accès.");
+    }
+    // Vérification préalable : si le fournisseur Google n'est pas encore
+    // activé côté serveur, on affiche un message propre ici, jamais la
+    // page technique brute du fournisseur.
+    try {
+      const r = await fetch(data.url, { redirect: "manual" });
+      if (r.type !== "opaqueredirect" && !r.ok) {
+        setBusy(false);
+        return setMsg("La connexion Google est en cours d'activation par l'administration. Utilisez pour le moment votre e-mail et votre mot de passe, ou votre code d'accès.");
+      }
+    } catch { /* réseau : on laisse le navigateur suivre la redirection */ }
+    window.location.href = data.url;
   }
 
   return (
     <div className="panel">
+      <div className="auth-logo">
+        <img src={LOGO_ACADEMIA} alt="Logo HICFND ACADEMIA" width={92} height={92} />
+      </div>
+      <button type="button" className="btn btn-google btn-google-top" onClick={google} disabled={busy}>
+        <GoogleG /> Continuer avec Google
+      </button>
+      <div className="auth-sep">ou avec votre compte HICFND ACADEMIA</div>
       {!configured && tab === "principal" && <p className="auth-msg">{AUTH_NOT_CONFIGURED}</p>}
 
       <div className="auth-tabs" role="tablist">
@@ -325,10 +361,6 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
         </form>
       )}
 
-      <div className="auth-sep">ou, en option</div>
-      <button className="btn btn-google" onClick={google} disabled={busy}>
-        Continuer avec Google
-      </button>
       {msg && <p className="auth-msg" role="status">{msg}</p>}
       {mode === "connexion" && (
         <p className="note" style={{ textAlign: "center", marginTop: 18 }}>

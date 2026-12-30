@@ -311,3 +311,30 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-co
 .ia-form .btn{flex:none}
 @media(max-width:560px){.ia-float{right:12px;bottom:12px}.ia-panel{right:14px;bottom:96px}}
 @media(prefers-reduced-motion:reduce){.ia-float:hover{transform:none}}
+
+/* ---------- Logos officiels + Google + motion design 3D léger ---------- */
+.crest-logo{object-fit:cover;background:#fff}
+.auth-logo{display:flex;justify-content:center;margin-bottom:18px}
+.auth-logo img{border-radius:50%;object-fit:cover;border:2px solid var(--gold2);box-shadow:0 12px 28px rgba(7,22,51,.18)}
+.btn-google{display:inline-flex;align-items:center;justify-content:center;gap:12px}
+.btn-google-top{width:100%;margin-top:0;padding:16px 26px;font-size:16px;box-shadow:0 10px 24px rgba(7,22,51,.12)}
+.btn-google-top:hover{border-color:var(--gold)}
+.hero-art{perspective:1100px}
+.hero-art svg.art{transform-style:preserve-3d;transform:rotateY(calc(var(--px,0)*10deg)) rotateX(calc(var(--py,0)*-8deg));transition:transform .35s ease-out;animation:float3d 6s ease-in-out infinite}
+@keyframes float3d{0%,100%{translate:0 0}50%{translate:0 -13px}}
+.orbit{transform:rotateX(62deg);animation:spin 46s linear infinite}
+.card,.pack{transform-style:preserve-3d}
+.card:hover{transform:translateY(-6px) rotateX(2.5deg) rotateY(-2.5deg)}
+.pack:hover{transform:translateY(-6px) rotateX(2deg)}
+.pack.best:hover{transform:translateY(-16px) rotateX(2deg)}
+.reveal{opacity:0;transform:translateY(26px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.card.reveal.in:hover{transform:translateY(-6px) rotateX(2.5deg) rotateY(-2.5deg)}
+.pack.best.reveal.in{transform:translateY(-12px)}
+.pack.best.reveal.in:hover{transform:translateY(-16px) rotateX(2deg)}
+@media(max-width:880px){.pack.best.reveal.in,.pack.best.reveal.in:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .hero-art svg.art,.orbit{animation:none;transform:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .card:hover,.pack:hover,.pack.best:hover{transform:none}
+}

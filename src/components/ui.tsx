@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { AssistantFloat } from "@/components/assistant-float";
+import { Motion } from "@/components/motion";
+import { LOGO_ACADEMIA } from "@/lib/logos";
 
 const PATHS: Record<string, string> = {
   megaphone: "M3 11v3l4 1 2 5h2l-2-5 9 4V5L7 9H3z M18 8a4 4 0 0 1 0 8",
@@ -37,16 +39,10 @@ export function Icon({ name, size = 26 }: { name: string; size?: number }) {
 
 export function Crest({ size = 52 }: { size?: number }) {
   return (
-    <span className="crest" style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 48 48" width={size * 0.82} height={size * 0.82} fill="none">
-        <path d="M24 4l13 4v11c0 9-5.5 15.5-13 19C16.5 34.5 11 28 11 19V8z" fill="#0a1c44" stroke="#c9a227" strokeWidth="1.6" />
-        <path d="M15 30c3-1.6 6-1.6 9 .4 3-2 6-2 9-.4V19c-3-1.6-6-1.6-9 .4-3-2-6-2-9-.4z" fill="#f7efdb" stroke="#c9a227" strokeWidth="1.2" />
-        <path d="M24 19.4V30.4" stroke="#c9a227" strokeWidth="1.2" />
-        <path d="M13 13l11-4.5L35 13l-11 4.5z" fill="#12245c" stroke="#e6c65c" strokeWidth="1.2" />
-        <path d="M35 13v6" stroke="#e6c65c" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="35" cy="20.5" r="1.6" fill="#e6c65c" />
-      </svg>
-    </span>
+    // Logo officiel HICFND ACADEMIA fourni par l'administration, jamais redessiné.
+    <img className="crest crest-logo" src={LOGO_ACADEMIA}
+      alt="Logo HICFND ACADEMIA" width={size} height={size}
+      style={{ width: size, height: size }} />
   );
 }
 
@@ -113,7 +109,7 @@ export function Footer() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  return (<><Header />{children}<Footer /><AssistantFloat /></>);
+  return (<><Header />{children}<Footer /><AssistantFloat /><Motion /></>);
 }
 
 export function PageHero({ kicker, title, lead }: { kicker: string; title: string; lead: string }) {

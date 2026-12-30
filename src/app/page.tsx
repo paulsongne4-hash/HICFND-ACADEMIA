@@ -4,7 +4,7 @@ import { CertVerify } from "@/components/cert-verify";
 
 const FAQ = [
   ["Comment rejoindre l'académie ?", "Inscrivez-vous d'abord avec toutes vos informations, validez le code reçu par e-mail, puis choisissez vos formations ou un pack. Si l'administration vous a inscrit directement, utilisez le code d'accès qu'elle vous a envoyé."],
-  ["Comment payer ma formation ?", "Par mobile money (Mixx, Moov Money, Togocel Money) ou carte bancaire, via notre agrégateur SasPay. Vos salles s'ouvrent après confirmation du paiement."],
+  ["Comment payer ma formation ?", "Paiement sécurisé SasPay (mobile money Mixx, Moov Money, Togocel Money et carte bancaire). Vos salles s'ouvrent après confirmation du paiement."],
   ["Comment accéder à mes cours ?", "Chaque formation achetée ouvre uniquement sa propre salle dans votre espace membre : cours, ressources, discussion directe avec l'administration et assistant IA."],
   ["Puis-je acheter plusieurs formations ?", "Oui. Composez votre parcours personnalisé à la carte, le total est calculé automatiquement, ou choisissez le Pack essentiel (60 000 FCFA) ou le Pack intégral VIP (150 000 FCFA, toutes les formations actuelles et futures)."],
   ["Y a-t-il des cours en direct ?", "Oui, principalement sur Google Meet. Les sessions sont annoncées dans vos salles et les liens sont réservés aux membres autorisés."],
@@ -214,7 +214,7 @@ export default function Page() {
             <p className="kicker">NOS FORMULES D&apos;INSCRIPTION</p>
             <h2 className="title">Choisissez la formule qui correspond à vos objectifs</h2>
             <p className="sub">Après votre inscription, choisissez librement votre formule.
-              Le paiement se fait par mobile money ou carte bancaire.</p>
+              Paiement sécurisé SasPay (mobile money et carte bancaire).</p>
             <div className="packs">
               <article className="pack">
                 <p className="pack-kicker">PACK ESSENTIEL</p>
