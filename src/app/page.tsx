@@ -80,8 +80,10 @@ export default function Page() {
           <div className="hero-giant" aria-hidden="true">
             <span>APPRENDRE</span><span>ÉVOLUER</span><span>CONSTRUIRE</span>
           </div>
+          <span className="hero-glow" aria-hidden="true" />
+          <span className="hero-progress" aria-hidden="true" />
           <div className="hero-in">
-            <div>
+            <div className="hero-copy">
               <span className="badge">BIENVENUE CHEZ HICFND ACADEMIA</span>
               <h1 className="hero-title">
                 <span className="hero-line">APPRENEZ AUJOURD&apos;HUI.</span>

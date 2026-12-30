@@ -1,23 +1,57 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 
 /**
- * Lot Motion + GSAP léger sur le hero (2026-12-30), direction référence
- * « objet central héros + typographie géante masquée + cartes flottantes »,
- * traduite en identité HICFND bleu nuit / crème / or.
+ * Expérience hero PUISSANTE (ordre utilisateur 2026-12-30 22:40 :
+ * « n'essaie pas de limiter la qualité du site même s'il pèse, crée le,
+ * il doit être puissant »). Direction référence vidéo café @bridgeweb.ca,
+ * traduite en identité HICFND bleu nuit / crème / or, sans copie de marque :
  *
- * - GSAP + ScrollTrigger : storytelling au scroll en scrub SANS pin long
- *   (léger mobile) : les mots géants APPRENDRE → ÉVOLUER → CONSTRUIRE se
- *   remplacent derrière le médaillon logo exact, les éclats dorés se
- *   dispersent, les chips flottent en parallaxe à des vitesses différentes.
- * - Motion : micro-interactions hover/press sur les CTA du hero.
- * - Librairies chargées en import dynamique après hydratation : le contenu
- *   SSR est visible et utilisable sans JS, aucun flash imposé, CLS nul
- *   (transform/opacity uniquement).
- * - prefers-reduced-motion : rien ne démarre, état statique propre.
- * - Cleanup complet : matchMedia revert + désinscriptions Motion.
+ * - Scroll storytelling ÉPINGLÉ complet (GSAP ScrollTrigger pin + scrub)
+ *   en 3 actes : APPRENDRE → ÉVOLUER → CONSTRUIRE, typographie géante
+ *   masquée derrière le médaillon logo exact, éclats dorés dispersés,
+ *   chips/cartes flottantes en profondeur, définition révélée à l'acte 3.
+ * - 3D WebGL signature (React Three Fiber, hero-3d.tsx) chargée en
+ *   différé ssr:false : anneaux orbitaux, sphères-modules, particules
+ *   dorées autour du logo exact, synchronisée au progrès du scroll épinglé.
+ *   Fallback : le hero HTML/CSS complet reste visible pendant le
+ *   chargement, sans WebGL, ou en prefers-reduced-motion.
+ * - Motion : micro-interactions hover/press sur les CTA.
+ * - Contenu SSR visible sans JS ; transform/opacity uniquement ;
+ *   cleanup complet (matchMedia revert + désinscriptions).
  */
+const Hero3D = dynamic(() => import("./hero-3d"), {
+  ssr: false,
+  loading: () => null,
+});
+
 export function HeroMotion() {
+  const [webgl, setWebgl] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+
+  // 3D uniquement si WebGL disponible et mouvement autorisé ; pause hors écran.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      const canvas = document.createElement("canvas");
+      const gl =
+        canvas.getContext("webgl2") || canvas.getContext("webgl");
+      if (!gl) return;
+    } catch {
+      return;
+    }
+    setWebgl(true);
+    const hero = document.querySelector(".hero");
+    if (!hero) return;
+    const io = new IntersectionObserver(
+      (entries) => setHeroVisible(entries[0]?.isIntersecting ?? true),
+      { rootMargin: "120px" }
+    );
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     const cleanups: Array<() => void> = [];
@@ -33,6 +67,7 @@ export function HeroMotion() {
       const hero = document.querySelector<HTMLElement>(".hero");
       if (!hero) return;
       gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
 
       const mm = gsap.matchMedia();
       cleanups.push(() => mm.revert());
@@ -49,50 +84,19 @@ export function HeroMotion() {
             mobile: boolean;
           };
           if (reduced) return;
-          hero.classList.add("hero-gsap");
+          hero.classList.add("hero-gsap", "hero-pinned");
 
           const words = gsap.utils.toArray<HTMLElement>(".hero-giant span");
           const chips = gsap.utils.toArray<HTMLElement>(".float-chip");
           const eclats = gsap.utils.toArray<HTMLElement>(".hero .eclat");
 
-          // Entrée douce des éléments flottants (décoratifs, pas de flash
-          // sur le texte principal qui entre en CSS dès le premier rendu).
-          if (window.scrollY < 10) {
-            gsap.fromTo(
-              chips,
-              { autoAlpha: 0, scale: 0.82 },
-              {
-                autoAlpha: 1,
-                scale: 1,
-                duration: 0.7,
-                stagger: 0.14,
-                delay: 0.35,
-                ease: "back.out(1.8)",
-                clearProps: "scale",
-              }
-            );
-            gsap.fromTo(
-              ".hero-chips span",
-              { autoAlpha: 0, y: 10 },
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.45,
-                stagger: 0.05,
-                delay: 0.55,
-                ease: "power2.out",
-                clearProps: "all",
-              }
-            );
-          }
-
-          // Flottement calme au repos (rotation seule : le scrub garde `y`).
+          // Flottement calme des chips (rotation seule : le scrub garde x/y).
           chips.forEach((chip, i) => {
             gsap.fromTo(
               chip,
-              { rotation: -1.4 },
+              { rotation: -1.6 },
               {
-                rotation: 1.4,
+                rotation: 1.6,
                 duration: 2.6 + i * 0.7,
                 yoyo: true,
                 repeat: -1,
@@ -101,75 +105,241 @@ export function HeroMotion() {
             );
           });
 
-          // Storytelling au scroll, scrub sans pin : le logo reste le héros,
-          // la typographie géante et le décor défilent autour de lui.
+          // États initiaux de la chorégraphie (JS uniquement : sans JS,
+          // tout le contenu reste visible dans le flux normal).
           if (words.length === 3) {
-            gsap.set(words[0], { autoAlpha: 1, y: 0 });
-            gsap.set([words[1], words[2]], { autoAlpha: 0, y: 70 });
+            gsap.set(words[0], { autoAlpha: 1, x: 0, y: 0 });
+            gsap.set([words[1], words[2]], { autoAlpha: 0, y: 90 });
           }
+          gsap.set(".hero-definition", {
+            autoAlpha: 0,
+            y: 64,
+            rotateX: 16,
+            scale: 0.92,
+            transformPerspective: 1100,
+          });
+          gsap.set(chips, { autoAlpha: 0, scale: 0.55, y: 46 });
+          gsap.set(".hero-logo-card", { transformPerspective: 1200 });
+
+          /**
+           * Chorégraphie épinglée en 3 actes (durée totale 3) :
+           *  Acte 1 (0→1) APPRENDRE : logo central, éclats qui se dispersent,
+           *    titre qui s'efface en profondeur, chips qui entrent.
+           *  Acte 2 (1→2) ÉVOLUER : médaillon qui tourne en 3D, orbites et
+           *    particules accélèrent (progrès transmis à la scène WebGL).
+           *  Acte 3 (2→3) CONSTRUIRE : définition révélée, titre et CTA
+           *    reviennent au premier plan, chips écartées en profondeur.
+           */
           const tl = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
               trigger: hero,
               start: "top top",
-              end: "bottom 30%",
-              scrub: 0.6,
+              end: mobile ? "+=115%" : "+=185%",
+              pin: true,
+              pinSpacing: true,
+              anticipatePin: 1,
+              scrub: 0.7,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                window.__hicfndHeroProgress = self.progress;
+              },
             },
           });
-          tl.fromTo(
-            ".hero-definition",
-            { autoAlpha: 0.88, y: 16 },
-            { autoAlpha: 1, y: 0, duration: 0.45 },
-            0
-          )
-            .to(
-              ".hero-art",
-              { y: mobile ? -22 : -54, duration: 2 },
+
+          tl
+            // Barre de progression dorée + lueur de fond
+            .fromTo(
+              ".hero-progress",
+              { scaleX: 0 },
+              { scaleX: 1, duration: 3 },
               0
             )
-            .to(".hero-halo", { scale: 1.18, opacity: 0.75, duration: 2 }, 0)
+            .to(".hero-glow", { opacity: 1, scale: 1.25, duration: 3 }, 0)
+            // Acte 1 → 2 : le décor prend le relais du texte
+            .fromTo(
+              ".hero .badge",
+              { autoAlpha: 1, y: 0 },
+              { autoAlpha: 0, y: -26, duration: 0.55 },
+              0.35
+            )
+            .fromTo(
+              ".hero-line",
+              { autoAlpha: 1, y: 0 },
+              { autoAlpha: 0.14, y: -38, stagger: 0.07, duration: 0.7 },
+              0.45
+            )
+            .fromTo(
+              ".hero p.lead, .hero-points",
+              { autoAlpha: 1, y: 0 },
+              { autoAlpha: 0, y: -24, duration: 0.6 },
+              0.5
+            )
+            .to(
+              ".hero-logo-card",
+              {
+                rotateY: 26,
+                rotateX: 7,
+                y: mobile ? -18 : -36,
+                scale: 1.08,
+                duration: 1,
+              },
+              0
+            )
+            .to(".hero-halo", { scale: 1.32, opacity: 0.95, duration: 1.4 }, 0)
+            .to(
+              ".hero .orbit",
+              { rotation: 140, scale: 1.14, duration: 2 },
+              0
+            )
             .to(
               eclats,
               {
-                x: (i: number) => (i - 8.5) * (mobile ? 15 : 24),
+                x: (i: number) => (i - 8.5) * (mobile ? 21 : 34),
                 y: (i: number) =>
-                  -(mobile ? 70 : 110) - Math.abs(i - 8.5) * 7,
-                rotation: 300,
-                opacity: 0.9,
-                stagger: 0.015,
-                duration: 0.9,
+                  -(mobile ? 120 : 190) - Math.abs(i - 8.5) * 11,
+                rotation: 420,
+                opacity: 0.95,
+                stagger: 0.02,
+                duration: 1.15,
               },
-              0.15
+              0.1
             )
-            .to(eclats, { opacity: 0, duration: 0.45 }, 1.25);
-          chips.forEach((chip, i) => {
-            const depth = [34, 58, 82][i] ?? 44;
-            tl.to(chip, { y: mobile ? -depth * 0.55 : -depth, duration: 2 }, 0);
-          });
+            .to(
+              chips,
+              {
+                autoAlpha: 1,
+                scale: 1,
+                y: 0,
+                stagger: 0.13,
+                duration: 0.65,
+                ease: "back.out(1.6)",
+              },
+              0.55
+            )
+            // Acte 2 : rotation 3D du médaillon, éclats en orbite lointaine
+            .to(
+              ".hero-logo-card",
+              {
+                rotateY: -16,
+                rotateX: -4,
+                y: mobile ? -30 : -56,
+                scale: 1.14,
+                duration: 1,
+              },
+              1
+            )
+            .to(eclats, { opacity: 0.28, rotation: 640, duration: 0.9 }, 1.35)
+            .to(
+              chips,
+              {
+                y: (i: number) => (mobile ? [-18, -30, -44] : [-46, -78, -110])[i] ?? -40,
+                duration: 1.4,
+              },
+              1
+            )
+            // Acte 3 : définition + retour du titre et des CTA
+            .to(
+              ".hero-definition",
+              {
+                autoAlpha: 1,
+                y: 0,
+                rotateX: 0,
+                scale: 1,
+                duration: 0.8,
+                ease: "power2.out",
+              },
+              1.95
+            )
+            .to(
+              ".hero-logo-card",
+              { rotateY: 0, rotateX: 0, y: mobile ? -118 : -26, scale: mobile ? 0.66 : 1.05, duration: 0.9 },
+              2
+            )
+            .fromTo(
+              ".hero-line",
+              { autoAlpha: 0.14, y: -38 },
+              { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.65 },
+              2.1
+            )
+            .fromTo(
+              ".hero .badge",
+              { autoAlpha: 0, y: -26 },
+              { autoAlpha: 1, y: 0, duration: 0.5 },
+              2.2
+            )
+            .fromTo(
+              ".hero p.lead, .hero-points",
+              { autoAlpha: 0, y: -24 },
+              { autoAlpha: mobile ? 0 : 1, y: 0, duration: 0.55 },
+              2.25
+            )
+            .to(
+              chips,
+              {
+                x: (i: number) => (mobile ? [-4, 4, -4] : [-34, 40, -52])[i] ?? 0,
+                duration: 0.8,
+              },
+              2.1
+            )
+            .to(
+              ".hero-cta .btn",
+              { scale: 1.045, stagger: 0.08, duration: 0.32, yoyo: true, repeat: 1 },
+              2.55
+            )
+            .to(eclats, { opacity: 0, duration: 0.4 }, 2.6);
+
+          // Mots géants : APPRENDRE → ÉVOLUER → CONSTRUIRE derrière le logo.
           if (words.length === 3) {
-            tl.to(words[0], { autoAlpha: 0, y: -70, x: -36, duration: 0.55 }, 0.25)
-              .to(words[1], { autoAlpha: 1, y: 0, duration: 0.55 }, 0.45)
-              .to(words[1], { autoAlpha: 0, y: -70, x: 36, duration: 0.55 }, 1.1)
-              .to(words[2], { autoAlpha: 1, y: 0, duration: 0.55 }, 1.3);
+            tl.to(words[0], { autoAlpha: 0, y: -110, x: -60, duration: 0.6 }, 0.5)
+              .to(words[1], { autoAlpha: 1, y: 0, duration: 0.6 }, 0.8)
+              .to(words[1], { x: -44, duration: 0.9 }, 1.05)
+              .to(words[1], { autoAlpha: 0, y: -110, x: 30, duration: 0.6 }, 1.65)
+              .to(words[2], { autoAlpha: 1, y: 0, duration: 0.65 }, 1.95)
+              .to(words[2], { x: -36, duration: 0.8 }, 2.2);
           }
 
-          // Parallaxe pointeur des chips (desktop, pointeur fin uniquement).
+          // Parallaxe pointeur des chips (desktop, pointeur fin).
           let onMove: ((ev: PointerEvent) => void) | null = null;
           if (!mobile && window.matchMedia("(hover: hover)").matches) {
-            const setters = chips.map((chip, i) => ({
-              x: gsap.quickTo(chip, "x", { duration: 0.6, ease: "power3" }),
-              depth: [8, 15, 22][i] ?? 12,
-            }));
+            const giantX = gsap.quickTo(".hero-giant", "x", {
+              duration: 0.8,
+              ease: "power3",
+            });
+            const artX = gsap.quickTo(".hero-art", "x", {
+              duration: 0.7,
+              ease: "power3",
+            });
             onMove = (ev: PointerEvent) => {
               const r = hero.getBoundingClientRect();
               const nx = (ev.clientX - r.left) / r.width - 0.5;
-              setters.forEach((s) => s.x(nx * s.depth * 2));
+              giantX(nx * -46);
+              artX(nx * 16);
             };
             hero.addEventListener("pointermove", onMove, { passive: true });
           }
 
+          // Révélation 3D en cascade des cartes formations (section suivante).
+          gsap.utils.toArray<HTMLElement>(".course").forEach((card, i) => {
+            gsap.fromTo(
+              card,
+              { autoAlpha: 0, y: 74, rotateX: 10, transformPerspective: 1100 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                rotateX: 0,
+                duration: 0.9,
+                delay: (i % 3) * 0.12,
+                ease: "power3.out",
+                clearProps: "transform",
+                scrollTrigger: { trigger: card, start: "top 90%", once: true },
+              }
+            );
+          });
+
           return () => {
-            hero.classList.remove("hero-gsap");
+            hero.classList.remove("hero-gsap", "hero-pinned");
+            window.__hicfndHeroProgress = 0;
             if (onMove) hero.removeEventListener("pointermove", onMove);
           };
         }
@@ -183,16 +353,15 @@ export function HeroMotion() {
           .forEach((btn) => {
             cleanups.push(
               press(btn, () => {
-                animate(btn, { scale: 0.97 }, { duration: 0.12 });
-                return () =>
-                  animate(btn, { scale: 1 }, { duration: 0.25 });
+                animate(btn, { scale: 0.96 }, { duration: 0.12 });
+                return () => animate(btn, { scale: 1 }, { duration: 0.28 });
               })
             );
             if (window.matchMedia("(hover: hover)").matches) {
               cleanups.push(
                 hover(btn, () => {
-                  animate(btn, { y: -3 }, { duration: 0.22 });
-                  return () => animate(btn, { y: 0 }, { duration: 0.28 });
+                  animate(btn, { y: -4 }, { duration: 0.22 });
+                  return () => animate(btn, { y: 0 }, { duration: 0.3 });
                 })
               );
             }
@@ -208,5 +377,6 @@ export function HeroMotion() {
       cleanups.forEach((fn) => fn());
     };
   }, []);
-  return null;
+
+  return webgl ? <Hero3D active={heroVisible} /> : null;
 }

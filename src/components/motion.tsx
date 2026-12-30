@@ -7,7 +7,7 @@ export function Motion() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const els = document.querySelectorAll(
-      ".card, .pack, .step, .adv, .faq-item, .counter, .cert-box, h2.title, .kicker, .sub"
+      ".card:not(.course), .pack, .step, .adv, .faq-item, .counter, .cert-box, h2.title, .kicker, .sub"
     );
     els.forEach((el) => el.classList.add("reveal"));
     const io = new IntersectionObserver(

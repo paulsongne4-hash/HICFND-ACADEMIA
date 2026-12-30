@@ -528,13 +528,13 @@ footer.site{background:linear-gradient(180deg,#fff,#fdf7e7)}
    bleu nuit / crème / or inchangée. Transform/opacity uniquement. */
 /* Entrée cinématique CSS dès le premier rendu (aucun flash JS) */
 @keyframes heroRise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-.hero .badge{animation:heroRise .7s cubic-bezier(.2,.7,.2,1) both}
-.hero-line{display:block;animation:heroRise .85s cubic-bezier(.2,.7,.2,1) both}
+.hero .badge{animation:heroRise .7s cubic-bezier(.2,.7,.2,1) backwards}
+.hero-line{display:block;animation:heroRise .85s cubic-bezier(.2,.7,.2,1) backwards}
 .hero-line:nth-child(2){animation-delay:.12s}
 .hero-line:nth-child(3){animation-delay:.24s}
-.hero p.lead{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .38s both}
-.hero-cta{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .5s both}
-.hero-points{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .62s both}
+.hero p.lead{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .38s backwards}
+.hero-cta{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .5s backwards}
+.hero-points{animation:heroRise .85s cubic-bezier(.2,.7,.2,1) .62s backwards}
 /* Mots géants derrière le logo (décoratifs, slogan officiel) */
 .hero-giant{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .hero-giant span{position:absolute;top:19%;right:-7%;font-family:var(--serif);font-weight:800;font-size:clamp(84px,11.5vw,180px);line-height:1;letter-spacing:.01em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(240,217,140,.22);opacity:0;will-change:transform,opacity}
@@ -566,3 +566,86 @@ footer.site{background:linear-gradient(180deg,#fff,#fdf7e7)}
   .hero-giant span{opacity:0}
   .hero-giant span:first-child{opacity:.55}
 }
+
+/* ===== Lot PUISSANT hero (2026-12-30 22:40) =====
+   Qualité maximale demandée par l'utilisateur, plus de plafond de poids
+   artificiel : scroll storytelling épinglé en 3 actes + 3D WebGL autour
+   du logo exact. Identité bleu nuit / crème / or. */
+/* Scène WebGL plein hero, derrière le contenu, jamais bloquante */
+.hero-3d{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hero-3d canvas{pointer-events:none!important}
+.hero-in{position:relative;z-index:2}
+.hero-giant{z-index:1}
+.hero-glow{position:absolute;z-index:0;right:-12%;top:-24%;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(240,217,140,.34),rgba(217,182,74,.12) 52%,transparent 72%);filter:blur(18px);opacity:.4;pointer-events:none}
+.hero-progress{position:absolute;z-index:5;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold3),#fff3d6);transform:scaleX(0);transform-origin:left center;box-shadow:0 0 18px rgba(240,217,140,.85);pointer-events:none}
+/* Quand GSAP pilote la chorégraphie, les cycles CSS concurrents s'effacent */
+.hero-gsap .hero-logo-card,.hero-gsap .hero-logo-shine,.hero-gsap .hero-definition{animation:none}
+.hero-gsap .hero-logo-card{will-change:transform}
+.hero-gsap .hero-definition{will-change:transform,opacity}
+.hero-gsap .hero-giant span{will-change:transform,opacity}
+.hero-gsap .eclat{will-change:transform,opacity}
+/* Stage épinglé desktop : plein écran sous le header sticky */
+@media(min-width:881px){
+  .hero-pinned{min-height:calc(100dvh - 74px);display:flex;flex-direction:column;justify-content:center}
+  .hero-pinned .hero-in{width:100%}
+  .hero-giant span{font-size:clamp(120px,13.5vw,215px);top:16%;-webkit-text-stroke:2px rgba(240,217,140,.3)}
+  .hero-pinned .hero-logo-card{width:min(340px,30vw)}
+  .float-chip{font-size:14px;padding:11px 19px;box-shadow:0 20px 42px rgba(0,0,0,.48),0 0 0 1px rgba(240,217,140,.35)}
+}
+/* Stage épinglé mobile : compact, vivant, jamais figé ni coupé.
+   La définition devient une carte verre en bas de scène à l'acte 3. */
+@media(max-width:880px){
+  .hero-pinned{height:calc(100dvh - 66px);min-height:560px;overflow:hidden}
+  .hero-pinned .hero-in{height:100%;padding:24px 18px 30px;gap:14px;align-content:start}
+  .hero-pinned h1.hero-title{font-size:32px;margin:16px 0 12px}
+  .hero-pinned .hero p.lead{font-size:15px;line-height:1.55}
+  .hero-pinned .hero-cta{margin-top:18px}
+  .hero-pinned .hero-points{margin-top:16px;font-size:13px;gap:12px}
+  .hero-pinned .hero-art{min-height:250px}
+  .hero-pinned .hero-logo-card{width:min(196px,54vw)}
+  .hero-pinned .hero-logo-scene{width:100%}
+  .hero-pinned .hero-definition{position:absolute;left:14px;right:14px;bottom:16px;z-index:6;margin:0;max-width:none;padding:16px 18px;background:rgba(7,22,51,.86);backdrop-filter:blur(14px)}
+  .hero-pinned .hero-definition p{margin:6px 0 10px;font-size:13.5px}
+  .hero-pinned .hero-chips span{font-size:11.5px;padding:5px 10px}
+  .hero-pinned .fc3{display:block;bottom:auto;top:44%;left:2px}
+  .hero-pinned .fc1{top:0;left:2px}
+  .hero-pinned .fc2{top:9%;right:2px}
+  .hero-giant span{-webkit-text-stroke:1.5px rgba(240,217,140,.24)}
+}
+/* Marquee renforcé */
+.marquee{padding:14px 0;background:linear-gradient(90deg,#8a6d1f,#f0d98c 30%,#fff3d6 50%,#f0d98c 70%,#8a6d1f);background-size:200% 100%;animation:marqueeGlow 7s linear infinite}
+@keyframes marqueeGlow{to{background-position:200% 0}}
+.marquee-track span{font-size:14px}
+@media(prefers-reduced-motion:reduce){
+  .hero-3d{display:none}
+  .marquee{animation:none}
+  .hero-progress{display:none}
+}
+
+/* Stage mobile épinglé v2 : ordre badge → titre → médaillon → lead → CTA,
+   définition verre au-dessus des CTA à l'acte 3, rien ne déborde. */
+@media(max-width:880px){
+  .hero-pinned .hero-in{display:flex;flex-direction:column;height:100%;padding:20px 18px 24px;gap:10px}
+  .hero-pinned .hero-copy{display:contents}
+  .hero-pinned .badge{order:1;align-self:flex-start}
+  .hero-pinned h1.hero-title{order:2;font-size:27px;line-height:1.14;margin:4px 0 2px}
+  .hero-pinned .hero-art{order:3;flex:1;min-height:205px;width:100%}
+  .hero-pinned p.lead{order:4;font-size:14px;line-height:1.5;margin:0}
+  .hero-pinned .hero-points{display:none}
+  .hero-pinned .hero-cta{order:5;flex-wrap:nowrap;margin-top:6px;gap:10px}
+  .hero-pinned .hero-cta .btn{flex:1 1 0;padding:13px 10px;font-size:13.5px;min-height:50px}
+  .hero-pinned .hero-logo-scene{position:static}
+  .hero-pinned .hero-logo-card{width:min(178px,50vw)}
+  .hero-pinned .hero-definition{bottom:96px;left:14px;right:14px}
+  .hero-pinned .fc1{top:2%;left:0}
+  .hero-pinned .fc2{top:12%;right:0}
+  .hero-pinned .fc3{top:52%;left:0}
+}
+@media(max-width:880px){
+  .hero-pinned .hero-definition{padding:13px 15px}
+  .hero-pinned .hero-definition b{font-size:15px}
+  .hero-pinned .hero-chips span:nth-child(n+5){display:none}
+  .hero-pinned .fc3{top:38%}
+}
+
+@media(max-width:880px){.hero-pinned .hero-definition{bottom:-24px}}
