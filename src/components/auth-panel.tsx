@@ -72,7 +72,6 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
   const [photoUrl, setPhotoUrl] = useState("");
   const [conditions, setConditions] = useState(false);
   const [codeAcces, setCodeAcces] = useState("");
-  const [cible, setCible] = useState("");
   const [etape, setEtape] = useState<"form" | "verification">("form");
   const [codeVerif, setCodeVerif] = useState("");
   const [msg, setMsg] = useState("");
@@ -132,7 +131,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     setBusy(false);
     if (error) return setMsg("Inscription impossible : " + error.message);
     if (data.session) {
-      window.location.href = "/choisir"; return;
+      window.location.href = "/mon-espace"; return;
     }
     setEtape("verification");
     setMsg(
@@ -151,7 +150,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     });
     setBusy(false);
     if (error) return setMsg("Code refusé : " + error.message);
-    window.location.href = "/choisir";
+    window.location.href = "/mon-espace";
   }
 
   async function renvoyerCode() {
@@ -193,12 +192,11 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
   async function avecCodeAcces(e: React.FormEvent) {
     e.preventDefault(); setMsg("");
     if (codeAcces.trim().length < 4) return setMsg("Entrez le code d'accès reçu de l'administration.");
-    if (cible.trim().length < 4) return setMsg("Entrez l'e-mail ou le numéro de téléphone donné à l'administration.");
     setBusy(true);
     try {
       const r = await fetch("/api/auth/code-acces", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: codeAcces.trim(), cible: cible.trim() }),
+        body: JSON.stringify({ code: codeAcces.trim() }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -268,16 +266,13 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
         <form onSubmit={avecCodeAcces}>
           <p className="note">
             L&apos;administration vous a déjà inscrit et envoyé un code d&apos;accès ?
-            Entrez-le ici : la formation incluse dans votre inscription est déjà
+            Entrez-le ici, le code seul suffit : la formation incluse dans votre inscription est déjà
             réglée, vous ne payez pas une deuxième fois. Les autres formations
             restent à acheter normalement.
           </p>
           <label>Code d&apos;accès reçu de l&apos;administration</label>
           <input autoComplete="one-time-code" placeholder="Votre code d'accès"
             value={codeAcces} onChange={(e) => setCodeAcces(e.target.value)} />
-          <label>E-mail ou téléphone donné à l&apos;administration</label>
-          <input autoComplete="username" placeholder="vous@exemple.com ou +228 …"
-            value={cible} onChange={(e) => setCible(e.target.value)} />
           <button className="btn btn-navy" type="submit" disabled={busy}>
             {busy ? "Vérification du code…" : "Accéder à mon espace"}
           </button>
@@ -326,8 +321,12 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
             {photoUrl
               ? <img className="photo-preview" src={photoUrl} alt="Aperçu de votre photo de profil" />
               : <span className="photo-empty" aria-hidden="true">Photo</span>}
-            <input type="file" accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => choisirPhoto(e.target.files?.[0] ?? null)} />
+            <label className="photo-btn">
+              {photo ? "Changer la photo" : "Choisir une photo"}
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                onChange={(e) => choisirPhoto(e.target.files?.[0] ?? null)} />
+            </label>
+            {photo && <span className="photo-name">{photo.name}</span>}
           </div>
           <label className="check-row">
             <input type="checkbox" checked={conditions}

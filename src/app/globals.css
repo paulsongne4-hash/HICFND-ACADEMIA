@@ -257,7 +257,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-co
   .brand{gap:8px}
   .brand-txt b{font-size:16px}
   .brand-txt span{font-size:8.5px;letter-spacing:.3em}
-  .login-link{display:none}
+  .login-link{font-size:13.5px}
   .header-actions{gap:8px}
   .header-actions .btn{padding:9px 12px;font-size:13px}
   section[id],footer[id]{scroll-margin-top:80px}
@@ -337,4 +337,30 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-co
   .hero-art svg.art,.orbit{animation:none;transform:none}
   .reveal{opacity:1;transform:none;transition:none}
   .card:hover,.pack:hover,.pack.best:hover{transform:none}
+}
+
+/* ---------- finitions pro mobile / admin (2026-12-30) ---------- */
+body{padding-bottom:104px}
+.photo-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border:1.5px solid var(--gold2);border-radius:12px;background:linear-gradient(160deg,#fff8e1,#fff);color:var(--navy);font-weight:700;font-size:14.5px;cursor:pointer;min-height:48px}
+.photo-btn:active{transform:scale(.98)}
+.photo-name{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.panel form label{display:block;margin:18px 0 8px;font-weight:700;color:var(--navy)}
+.panel form .check-row{margin:12px 0;font-weight:400}
+.room-list{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.room-list li{display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;color:var(--navy);flex-wrap:wrap}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.admin-table th,.admin-table td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.admin-table th{color:var(--navy);letter-spacing:.04em}
+.admin-actions button,.mini-btn{font:inherit;font-size:13px;font-weight:700;padding:8px 12px;margin:0 6px 6px 0;border:1.5px solid var(--gold2);border-radius:10px;background:#fff8e1;color:var(--navy);cursor:pointer;min-height:40px}
+.admin-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.admin-row .grow{flex:1;min-width:180px;display:flex;flex-direction:column}
+.admin-row small{color:var(--muted)}
+.admin-row input{width:130px;flex:none}
+.code-once{font-size:22px;font-weight:800;letter-spacing:.06em;color:var(--navy);background:#fff8e1;border:1.5px dashed var(--gold2);border-radius:14px;padding:18px;text-align:center;word-break:break-all}
+@media(max-width:560px){
+  .panel{padding:22px 16px}
+  .header-actions{gap:10px}
+  .header-actions .btn{padding:9px 11px}
+  .admin-row input{width:110px}
 }

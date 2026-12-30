@@ -1,16 +1,18 @@
 "use client";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Client navigateur : seules les variables NEXT_PUBLIC_ sont utilisées.
-// La clé anon est publique par conception ; la sécurité repose sur les
-// politiques RLS Supabase. Aucune clé secrète ne doit arriver ici.
+// Client navigateur SSR : la session vit dans des cookies lisibles par le
+// serveur (inscription, code e-mail, Google, mot de passe), donc elle
+// persiste d'une page à l'autre sans reconnexion en boucle.
+// Seules les variables NEXT_PUBLIC_ sont utilisées.
 let client: SupabaseClient | null = null;
 
 export function supabaseBrowser(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return null;
-  if (!client) client = createClient(url, anon);
+  if (!client) client = createBrowserClient(url, anon) as SupabaseClient;
   return client;
 }
 

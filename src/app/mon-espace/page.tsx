@@ -1,9 +1,11 @@
 import { Shell, PageHero, Icon, Brand } from "@/components/ui";
+import { MonEspaceClient } from "@/components/mon-espace-client";
 
 const MENU = [
-  ["laptop", "Tableau de bord"], ["book", "Mes formations"], ["target", "Ma progression"],
-  ["video", "Sessions en direct"], ["chat", "Chat communautaire"], ["award", "Mes certificats"],
-  ["cart", "Mes paiements"], ["spark", "Assistant IA"],
+  ["laptop", "Tableau de bord", "/mon-espace"], ["book", "Mes formations", "/mon-espace"],
+  ["target", "Ma progression", "/mon-espace"], ["video", "Sessions en direct", "/mon-espace"],
+  ["chat", "Chat communautaire", "/chat"], ["award", "Mes certificats", "/mon-espace"],
+  ["cart", "Mes paiements", "/choisir"], ["spark", "Assistant IA", "/mon-espace"],
 ] as const;
 
 export default function Page() {
@@ -16,33 +18,14 @@ export default function Page() {
           <aside className="side">
             <Brand />
             <nav>
-              {MENU.map(([ic, t], i) => (
-                <a key={t} href="/connexion" className={i === 0 ? "on" : ""}>
+              {MENU.map(([ic, t, href], i) => (
+                <a key={t} href={href} className={i === 0 ? "on" : ""}>
                   <Icon name={ic} size={19} /> {t}
                 </a>
               ))}
             </nav>
           </aside>
-          <div>
-            <div className="stats">
-              <div className="stat"><b>—</b><span>Formations actives</span></div>
-              <div className="stat"><b>—</b><span>Progression moyenne</span></div>
-              <div className="stat"><b>—</b><span>Certificats obtenus</span></div>
-              <div className="stat"><b>—</b><span>Prochains cours en direct</span></div>
-            </div>
-            <section className="panel">
-              <h2>Mes formations</h2>
-              <p className="note">Uniquement les formations achetées ou incluses dans
-                votre formule, chacune avec sa salle, sa discussion directe et
-                l&apos;assistant IA.</p>
-              <div className="empty">
-                Connectez-vous pour voir vos formations, votre progression et
-                vos certificats vérifiables par leur numéro unique.
-                <p><a className="btn btn-navy" href="/connexion" style={{ width: "auto" }}>Se connecter</a></p>
-                <p style={{ margin: 0 }}>Pas encore membre ? <a href="/inscription"><b>Rejoindre l&apos;académie</b></a></p>
-              </div>
-            </section>
-          </div>
+          <div><MonEspaceClient /></div>
         </div>
       </main>
     </Shell>

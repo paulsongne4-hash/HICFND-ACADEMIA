@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AssistantFloat } from "@/components/assistant-float";
+import { AuthActions } from "@/components/auth-actions";
 import { Motion } from "@/components/motion";
 import { LOGO_ACADEMIA } from "@/lib/logos";
 
@@ -65,10 +66,7 @@ export function Header() {
           <a href="/#formules">Programmes</a><a href="/#academie">Académie</a>
           <a href="/#parcours">Comment ça marche</a><a href="/#contact">Contact</a>
         </nav>
-        <div className="header-actions">
-          <a className="login-link" href="/connexion">Se connecter</a>
-          <a className="btn btn-navy btn-sm" href="/inscription">Rejoindre l&apos;académie</a>
-        </div>
+        <AuthActions />
       </div>
     </header>
   );

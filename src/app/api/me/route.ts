@@ -1,10 +1,54 @@
 import { NextResponse } from "next/server";
-// Route production à compléter selon docs/ROUTES_API.md.
-// Aucune réussite simulée : tant que la logique serveur n'est pas
-// branchée sur Supabase/SasPay, la route répond honnêtement 501.
-export async function POST() {
-  return NextResponse.json({ error: "Route en cours de branchement production" }, { status: 501 });
-}
+import { estAdmin } from "@/lib/admin-guard";
+import { sessionCookie } from "@/lib/session";
+import { supabaseAdmin } from "@/lib/supabase-server";
+import { supabaseSession } from "@/lib/supabase-ssr";
+
+// État de connexion réel : session Supabase (cookies SSR) OU session par
+// code d'accès (cookie signé). Sert au header, à Mon espace et à l'entrée
+// discrète « Gestion de l'académie » (propriétaire uniquement).
 export async function GET() {
-  return NextResponse.json({ error: "Route en cours de branchement production" }, { status: 501 });
+  const admin = await estAdmin();
+  let nom: string | null = null, email: string | null = null;
+  let via: string | null = null, profileId: string | null = null;
+
+  const sb = await supabaseSession();
+  if (sb) {
+    const { data } = await sb.auth.getUser();
+    if (data.user) {
+      via = "compte"; profileId = data.user.id;
+      email = data.user.email ?? null;
+      nom = (data.user.user_metadata?.nom_complet as string) || email;
+    }
+  }
+  const s = await sessionCookie();
+  if (!via && s?.kind === "code") { via = "code"; profileId = s.pid; }
+  if (!via && s?.kind === "admin") { via = "admin"; }
+  if (!via) return NextResponse.json({ connecte: false, estAdmin: false });
+
+  let formations: { slug: string; titre: string }[] = [];
+  let certifie = false, vip = false;
+  try {
+    const db = supabaseAdmin();
+    if (profileId) {
+      const { data: p } = await db.from("profiles")
+        .select("nom,email,certifie,vip").eq("id", profileId).maybeSingle();
+      if (p) {
+        nom = p.nom || nom; email = p.email || email;
+        certifie = !!p.certifie; vip = !!p.vip;
+      }
+      const { data: enr } = await db.from("enrollments")
+        .select("course_id").eq("profile_id", profileId).eq("statut", "actif");
+      const ids = (enr ?? []).map((r) => r.course_id);
+      if (ids.length) {
+        const { data: cs } = await db.from("courses")
+          .select("slug,titre").in("id", ids).order("ordre");
+        formations = cs ?? [];
+      }
+    }
+  } catch { /* profil pas encore créé : l'état de connexion reste vrai */ }
+  return NextResponse.json({
+    connecte: true, via, nom, email, estAdmin: admin,
+    certifie, vip, formations,
+  });
 }

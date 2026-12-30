@@ -1,10 +1,69 @@
 import { NextResponse } from "next/server";
-// Route production à compléter selon docs/ROUTES_API.md.
-// Aucune réussite simulée : tant que la logique serveur n'est pas
-// branchée sur Supabase/SasPay, la route répond honnêtement 501.
-export async function POST() {
-  return NextResponse.json({ error: "Route en cours de branchement production" }, { status: 501 });
-}
+import { exigerAdmin, journaliser } from "@/lib/admin-guard";
+
+// Propriétaire uniquement : publier/modifier formations et prix,
+// poster/épingler du contenu dans les salles (modules + leçons).
 export async function GET() {
-  return NextResponse.json({ error: "Route en cours de branchement production" }, { status: 501 });
+  const db = await exigerAdmin();
+  if (db instanceof NextResponse) return db;
+  const { data: formations } = await db.from("courses")
+    .select("id,slug,titre,prix_normal,prix_promo,publie,ordre").order("ordre");
+  const { data: modules } = await db.from("modules")
+    .select("id,course_id,titre,epingle,publie,ordre").order("ordre");
+  return NextResponse.json({ formations: formations ?? [], modules: modules ?? [] });
+}
+export async function POST(req: Request) {
+  const db = await exigerAdmin();
+  if (db instanceof NextResponse) return db;
+  const body = await req.json().catch(() => null);
+  const action = body?.action;
+
+  if (action === "formation") {
+    const slug = typeof body.slug === "string" ? body.slug.trim() : "";
+    const titre = typeof body.titre === "string" ? body.titre.trim() : "";
+    const prixPromo = Number(body.prix_promo);
+    if (!slug || !titre || !Number.isFinite(prixPromo) || prixPromo < 0) {
+      return NextResponse.json({ error: "Slug, titre et prix promo valides requis." }, { status: 400 });
+    }
+    const { error } = await db.from("courses").upsert({
+      slug, titre, prix_promo: prixPromo,
+      prix_normal: body.prix_normal === null || body.prix_normal === ""
+        ? null : Number(body.prix_normal),
+      publie: body.publie !== false,
+      ordre: Number(body.ordre ?? 99),
+    }, { onConflict: "slug" });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    await journaliser("formation_modifiee", slug);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "contenu") {
+    const courseId = typeof body.course_id === "string" ? body.course_id : "";
+    const titre = typeof body.titre === "string" ? body.titre.trim() : "";
+    const contenu = typeof body.contenu === "string" ? body.contenu.trim() : "";
+    if (!courseId || !titre) {
+      return NextResponse.json({ error: "Formation et titre du contenu requis." }, { status: 400 });
+    }
+    const { data: mod, error: e1 } = await db.from("modules").insert({
+      course_id: courseId, titre, epingle: !!body.epingle, publie: true,
+    }).select("id").single();
+    if (e1 || !mod) return NextResponse.json({ error: e1?.message ?? "Erreur" }, { status: 500 });
+    if (contenu) {
+      await db.from("lessons").insert({
+        module_id: mod.id, titre, contenu, epingle: !!body.epingle, publie: true,
+      });
+    }
+    await journaliser("contenu_salle", `${titre} · formation ${courseId}`);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "epingler") {
+    const id = typeof body.id === "string" ? body.id : "";
+    if (!id) return NextResponse.json({ error: "Contenu introuvable." }, { status: 400 });
+    const { error } = await db.from("modules")
+      .update({ epingle: !!body.epingle }).eq("id", id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+  return NextResponse.json({ error: "Action inconnue." }, { status: 400 });
 }
