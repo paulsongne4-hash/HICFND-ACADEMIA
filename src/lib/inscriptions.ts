@@ -7,9 +7,13 @@ export type Selection = {
   nom?: string; email?: string; telephone?: string;
 };
 
-// Ouvre uniquement la sélection incluse (enrollments source 'admin').
+// Ouvre uniquement la sélection incluse. Source 'admin' pour l'inscription
+// directe, 'achat'/'pack'/'vip' pour un paiement SasPay confirmé serveur.
 // Pack intégral (vip) : toutes les formations + statut VIP certifié.
-export async function ouvrirSelection(profileId: string, sel: Selection) {
+export async function ouvrirSelection(
+  profileId: string, sel: Selection,
+  source: "admin" | "achat" | "pack" | "vip" = "admin",
+) {
   const db = supabaseAdmin();
   const slugs = new Set(sel.courses ?? []);
   let vip = false;
@@ -37,7 +41,7 @@ export async function ouvrirSelection(profileId: string, sel: Selection) {
     const { data: courses } = await db.from("courses")
       .select("id").in("slug", [...slugs]);
     const rows = (courses ?? []).map((c) => ({
-      profile_id: profileId, course_id: c.id, source: "admin", statut: "actif",
+      profile_id: profileId, course_id: c.id, source, statut: "actif",
     }));
     if (rows.length) {
       await db.from("enrollments").upsert(rows, {

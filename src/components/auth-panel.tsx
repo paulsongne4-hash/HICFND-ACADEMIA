@@ -254,7 +254,12 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     const { data, error } = await sb.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "https://hifnd-academia.vercel.app/auth/callback",
+        // Retour sur le domaine réellement visité (Site URL Supabase doit
+        // lister ce domaine + /auth/callback). L'écran Google affiche le
+        // domaine d'authentification Supabase tant qu'aucun domaine
+        // personnalisé Supabase n'est branché : voir
+        // docs/AUTH_SUPABASE_GOOGLE_SMTP.md §5, le code seul ne le change pas.
+        redirectTo: window.location.origin + "/auth/callback",
         skipBrowserRedirect: true,
       },
     });

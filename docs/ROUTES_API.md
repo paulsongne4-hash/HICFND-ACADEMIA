@@ -11,9 +11,15 @@ Aucun secret ne descend vers le navigateur.
 - `POST /api/auth/connexion` — email/mot de passe ou code d'accès ;
   œil afficher/masquer côté interface ; blocage après échecs répétés.
 - `GET /api/me` — profil, formations, salles, VIP, certificats.
-- `POST /api/commandes` — sélection à la carte/pack, commande pending.
-- `POST /api/paiement/saspay/checkout` — crée la session checkout
-  hébergée SasPay (mobile money + carte, XOF, TG), renvoie l'URL.
+- `POST /api/commandes` — commande invité pending, sans session préalable :
+  formulaire acheteur (nom, e-mail, WhatsApp, pays/ville, mot de passe
+  optionnel), compte créé ou relié par e-mail sans doublon, montant
+  recalculé serveur aux prix exacts, aucun accès ouvert.
+- `POST /api/paiement/saspay/checkout` — même paiement invité + session
+  checkout hébergée SasPay (mobile money + carte, XOF, TG), renvoie l'URL.
+  Sans clé SasPay serveur : commande pending enregistrée et message
+  honnête, aucune réussite simulée. Tout le monde peut payer, aucune
+  reconnexion membre imposée.
 - `GET /api/paiement/statut?commande=` — vérification serveur SasPay,
   activation si succès confirmé (filet si webhook absent).
 - `POST /api/webhooks/saspay` — signature HMAC SHA256 sur

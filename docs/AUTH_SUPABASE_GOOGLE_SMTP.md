@@ -61,28 +61,72 @@ Le mot de passe SMTP ne va que dans Supabase, jamais dans le code.
 
 ## 5. Connexion Google au nom HICFND ACADEMIA
 
-Le nom et le logo affichés par Google viennent de l'écran de consentement
-Google Cloud, pas du site. À configurer une fois :
+Constat du 30 décembre 2026 : l'écran Google affiche « Accéder à
+l'application `naovuojrkmujwljhmsuz.supabase.co` » au lieu du nom
+HICFND ACADEMIA. Ce n'est ni l'ID client ni un bug du site : Google
+affiche le **domaine de redirection OAuth**, qui est le domaine
+d'authentification Supabase (`<projet>.supabase.co/auth/v1/callback`),
+parce que c'est Supabase qui reçoit le retour de Google. Le code du site
+ne peut pas renommer ce domaine. Deux niveaux de correction :
 
-1. console.cloud.google.com → créer un projet `HICFND ACADEMIA`.
-2. APIs & Services → OAuth consent screen : type External, App name
-   **HICFND ACADEMIA**, logo de l'académie, e-mail de support du
-   propriétaire, domaine autorisé = domaine officiel (et domaine Supabase
-   si demandé), liens conditions/confidentialité du site. Publier l'écran.
-3. Credentials → Create OAuth client ID → Web application :
+### 5.1 Nom, logo et page d'accueil sur l'écran de consentement (à faire)
+
+Le nom et le logo affichés par Google viennent de l'écran de consentement
+Google Cloud (projet `hicfnd-academia`), pas du site :
+
+1. console.cloud.google.com → projet `hicfnd-academia` → Google Auth
+   Platform → Branding (écran de consentement OAuth).
+2. App name : **HICFND ACADEMIA** exactement. User support email :
+   l'e-mail du propriétaire. App logo : le logo officiel de l'académie
+   (celui du site, carré, fond clair).
+3. Application home page : `https://hifnd-academia.vercel.app`
+   (puis le domaine officiel quand il sera acheté). Liens Privacy policy
+   et Terms of service : pages du site dès qu'elles existent.
+4. Authorized domains : le domaine officiel quand il existera
+   (`vercel.app` est refusé par Google, domaine public partagé ; en
+   attendant ne rien mettre plutôt qu'un domaine faux).
+5. Audience : External, puis **Publish app** (sortir du mode test, sinon
+   seuls les test users peuvent se connecter) et, si Google le demande,
+   lancer la vérification de l'application avec le logo et la home page.
+6. Clients → client Web « HICFND ACADEMIA Web » :
    - Authorized JavaScript origins : `https://hifnd-academia.vercel.app`
      et le futur domaine officiel.
    - Authorized redirect URI : l'URL de callback Supabase affichée dans
      Supabase → Authentication → Providers → Google
-     (`https://<projet>.supabase.co/auth/v1/callback`).
-4. Copier Client ID et Client Secret dans Supabase → Authentication →
-   Providers → Google, activer le provider. Le secret ne va que dans
-   Supabase.
-5. Supabase → Authentication → URL Configuration :
+     (`https://naovuojrkmujwljhmsuz.supabase.co/auth/v1/callback`).
+7. Client ID et Client Secret uniquement dans Supabase → Authentication →
+   Providers → Google (jamais dans le chat ni GitHub), provider activé.
+8. Supabase → Authentication → URL Configuration :
    - Site URL : `https://hifnd-academia.vercel.app` puis domaine officiel.
    - Redirect URLs : `https://hifnd-academia.vercel.app/auth/callback`,
      le futur domaine `https://votre-domaine/auth/callback`, et pour les
      tests locaux `http://localhost:3000/auth/callback`.
+   Le code envoie `redirectTo = <domaine visité>/auth/callback` : tout
+   domaine utilisé doit figurer dans cette liste.
+
+Après 5.1, l'écran de consentement complet affiche HICFND ACADEMIA +
+logo, mais l'écran de choix de compte peut encore montrer
+« Accéder à l'application `<projet>.supabase.co` » : c'est le domaine
+d'authentification, voir 5.2.
+
+### 5.2 Remplacer le domaine supabase.co affiché (domaine personnalisé)
+
+Pour que Google affiche le domaine de l'académie au lieu de
+`<projet>.supabase.co`, il faut un **domaine personnalisé Supabase**
+(add-on payant Supabase, ex. `auth.votre-domaine`) :
+
+1. Acheter le domaine officiel de l'académie, le brancher sur Vercel.
+2. Supabase → Project Settings → Custom Domains : ajouter
+   `auth.votre-domaine`, créer l'enregistrement DNS demandé, activer.
+3. Google Cloud → client Web : ajouter la nouvelle Authorized redirect
+   URI `https://auth.votre-domaine/auth/v1/callback` (garder l'ancienne
+   le temps de la bascule), origins = domaine officiel.
+4. Supabase → Authentication → URL Configuration : Site URL = domaine
+   officiel, Redirect URLs = `https://votre-domaine/auth/callback`.
+5. Vercel : `NEXT_PUBLIC_SITE_URL=https://votre-domaine`, redéployer.
+6. Retester « Continuer avec Google » : Google affiche alors le domaine
+   de l'académie. Sans cette étape, l'affichage `supabase.co` est le
+   comportement normal de Supabase et ne peut pas être masqué par le code.
 
 ## 6. Vérification finale
 
