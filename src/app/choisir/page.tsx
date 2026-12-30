@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { FORMATIONS } from "@/lib/config";
 import { SimplePage } from "@/components/ui";
+import { COURSE_DETAILS } from "@/components/course-visual";
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 
@@ -47,8 +48,8 @@ export default function Page() {
           <label key={f.slug} className={"choice" + (sel.includes(f.slug) ? " sel" : "")}>
             <input type="checkbox" checked={sel.includes(f.slug)} onChange={() => toggle(f.slug)} />
             <span className="grow"><b>{f.titre}</b>
-              <small>Une salle dédiée, discussion directe, assistant IA</small></span>
-            <span className="amt">{fmt(f.prixPromo)} FCFA</span>
+              <small>{COURSE_DETAILS[f.slug]?.desc ?? "Salle dédiée, discussion directe, assistant IA"}</small></span>
+            <span className="amt">{f.prixNormal ? <s className="amt-old">{fmt(f.prixNormal)}</s> : null} {fmt(f.prixPromo)} FCFA</span>
           </label>
         ))}
 

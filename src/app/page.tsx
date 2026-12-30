@@ -1,5 +1,6 @@
 import { FORMATIONS } from "@/lib/config";
 import { Shell, Icon } from "@/components/ui";
+import { CourseCard } from "@/components/course-card";
 import { CertVerify } from "@/components/cert-verify";
 import { LOGO_ACADEMIA } from "@/lib/logos";
 
@@ -27,13 +28,6 @@ const DOMAINES = [
   ["plus", "Et bien plus encore…", "De nouvelles formations chaque mois."],
 ] as const;
 
-const COVER_ICONS: Record<string, string> = {
-  "marketing-digital": "megaphone", "maitrise-ia": "cpu", "videos-ia": "video",
-  "affiches-ia": "image", "pinduoduo": "box", "1688": "box",
-  "facebook-instagram": "share", "tiktok": "video",
-  "vente-formations": "grad", "capcut": "video",
-};
-
 const ETAPES = [
   ["pen", "Inscrivez-vous", "Créez votre compte en quelques minutes."],
   ["layers", "Choisissez votre formule", "Pack ou parcours personnalisé."],
@@ -42,8 +36,6 @@ const ETAPES = [
   ["target", "Apprenez et progressez", "À votre rythme, avec accompagnement."],
   ["award", "Obtenez votre certificat", "Validez vos compétences et boostez votre avenir."],
 ] as const;
-
-const fmt = (n: number) => n.toLocaleString("fr-FR");
 
 function HeroArt() {
   // Vrai logo officiel fourni (jamais redessiné) : il s'affiche, se décolle
@@ -106,11 +98,17 @@ export default function Page() {
             </div>
             <div className="hero-art">
               <span className="orbit"><i /></span>
+              <span className="float-chip fc1"><b>10</b> formations</span>
+              <span className="float-chip fc2">Certificat vérifiable</span>
+              <span className="float-chip fc3">Assistant IA intégré</span>
               <HeroArt />
             </div>
           </div>
         </section>
 
+        <div className="marquee" aria-hidden="true"><div className="marquee-track">
+          {["Marketing digital","Intelligence artificielle","Vidéos IA","Affiches IA","Pinduoduo","1688","Facebook & Instagram","TikTok","Vente de formations","CapCut","Marketing digital","Intelligence artificielle","Vidéos IA","Affiches IA","Pinduoduo","1688","Facebook & Instagram","TikTok","Vente de formations","CapCut"].map((m,i)=><span key={i}>{m} ✦</span>)}
+        </div></div>
         <section className="band">
           <div className="band-in">
             {([
@@ -153,24 +151,8 @@ export default function Page() {
             <p className="sub">Inscrivez-vous d&apos;abord, puis choisissez vos formations.
               Chaque formation achetée ouvre uniquement sa propre salle, avec ses cours,
               sa discussion directe et l&apos;assistant IA.</p>
-            <div className="grid">
-              {FORMATIONS.map((f) => (
-                <article className="card course" key={f.slug}>
-                  <div className="cover">
-                    <span className="play"><Icon name={COVER_ICONS[f.slug] ?? "book"} size={26} /></span>
-                  </div>
-                  <div className="body">
-                    <h3>{f.titre}</h3>
-                    <p>Salle dédiée, cours publiés par l&apos;académie, discussion directe
-                      avec l&apos;administration et assistant IA.</p>
-                    <p className="price">
-                      {f.prixNormal ? <s>{fmt(f.prixNormal)} FCFA</s> : null}
-                      {fmt(f.prixPromo)} <span className="per">FCFA</span>
-                    </p>
-                    <a className="more" href="/inscription">Rejoindre l&apos;académie →</a>
-                  </div>
-                </article>
-              ))}
+            <div className="grid courses-grid">
+              {FORMATIONS.map((f) => <CourseCard key={f.slug} f={f} />)}
             </div>
           </div>
         </section>

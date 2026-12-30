@@ -398,3 +398,126 @@ body{padding-bottom:104px}
   .hero-definition{opacity:1;transform:none}
   .hero-logo-scene{transform:none;transition:none}
 }
+
+/* ================= REFONTE 2026-12-30 — site impossible ================= */
+/* Principes bibliothèque skills : hiérarchie forte, profondeur 3D légère,
+   motion scroll, aucun débordement mobile, contraste prix. */
+:root{--radius:22px}
+body{background:#fdfaf2}
+::selection{background:var(--gold3);color:var(--navy)}
+
+/* Header verre dépoli */
+header.site{background:rgba(255,253,247,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(217,182,74,.45)}
+nav.main a{position:relative;border-bottom:none}
+nav.main a:after{content:"";position:absolute;left:0;bottom:-2px;height:2.5px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold3));border-radius:3px;transition:width .25s}
+nav.main a:hover:after{width:100%}
+
+/* Hero bleu nuit immersif */
+.hero{background:
+  radial-gradient(1000px 560px at 88% -10%,rgba(217,182,74,.34),transparent 58%),
+  radial-gradient(760px 480px at -10% 110%,rgba(42,77,158,.55),transparent 60%),
+  linear-gradient(160deg,#0d2150 0%,#071633 55%,#040b24 100%);
+  color:#fff;border-bottom:3px solid var(--gold2)}
+.hero:before{background:
+  radial-gradient(2px 2px at 12% 22%,rgba(240,217,140,.9) 50%,transparent 51%),
+  radial-gradient(2.4px 2.4px at 88% 18%,rgba(240,217,140,.8) 50%,transparent 51%),
+  radial-gradient(1.8px 1.8px at 70% 82%,rgba(240,217,140,.7) 50%,transparent 51%),
+  radial-gradient(1.8px 1.8px at 28% 88%,rgba(240,217,140,.6) 50%,transparent 51%),
+  linear-gradient(rgba(217,182,74,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(217,182,74,.055) 1px,transparent 1px);
+  background-size:auto,auto,auto,auto,54px 54px,54px 54px}
+.hero .badge{background:rgba(217,182,74,.14);color:var(--gold3);border-color:rgba(240,217,140,.6);backdrop-filter:blur(6px)}
+h1.hero-title{color:#fff;font-size:clamp(38px,5.6vw,66px);text-shadow:0 10px 34px rgba(0,0,0,.4)}
+h1.hero-title .gold{background:linear-gradient(95deg,#f6e3a1,#d9b64a 55%,#f0d98c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:#c9d4f2}
+.hero .btn-white{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(240,217,140,.75);backdrop-filter:blur(6px)}
+.hero .btn-white:hover{background:rgba(217,182,74,.2);color:var(--gold3)}
+.hero .btn-navy{background:linear-gradient(135deg,#f6e3a1,#d9b64a 55%,#b8912a);color:var(--navy);border-color:var(--gold)}
+.hero-points{color:#dbe4fa}
+.hero-definition{background:rgba(7,22,51,.72);border-color:rgba(240,217,140,.5);color:#fff}
+.hero-definition b{color:var(--gold3)}
+.hero-definition p{color:#c9d4f2}
+.hero-chips span{background:rgba(217,182,74,.16);color:#f6e3a1;border-color:rgba(240,217,140,.55);box-shadow:none}
+.orbit{border-color:rgba(240,217,140,.55)}
+.float-chip{position:absolute;z-index:3;background:rgba(255,253,247,.94);color:var(--navy);border:1.5px solid var(--gold2);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 16px 34px rgba(0,0,0,.4);animation:floatChip 5.5s ease-in-out infinite;white-space:nowrap}
+.float-chip b{color:var(--gold);font-family:var(--serif);font-size:16px}
+.fc1{top:4%;left:0}.fc2{top:16%;right:-4px;animation-delay:1.2s}.fc3{bottom:34%;left:-6px;animation-delay:2.3s}
+@keyframes floatChip{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-11px) rotate(1.5deg)}}
+
+/* Marquee doré */
+.marquee{background:linear-gradient(90deg,#b8912a,#f0d98c,#b8912a);overflow:hidden;padding:11px 0;border-bottom:1px solid rgba(7,22,51,.25)}
+.marquee-track{display:flex;gap:0;width:max-content;animation:marquee 30s linear infinite}
+.marquee-track span{color:var(--navy);font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase;padding-right:26px;white-space:nowrap}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* Sections + titres */
+section.block{padding:86px 0}
+.kicker{display:flex;align-items:center;justify-content:center;gap:14px}
+.kicker:before,.kicker:after{content:"";height:1.5px;width:44px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.kicker:after{background:linear-gradient(90deg,var(--gold2),transparent)}
+.kicker.left{justify-content:flex-start}
+.kicker.left:before{display:none}
+h2.title{font-size:clamp(31px,4.4vw,48px)}
+
+/* Cartes domaines : profondeur */
+.card{border-radius:var(--radius)}
+.grid-5 .card{background:linear-gradient(170deg,#fff,#fdf7e7)}
+.grid-5 .card:hover{transform:translateY(-8px) rotateX(4deg) rotateY(-4deg);box-shadow:0 28px 48px rgba(7,22,51,.18)}
+
+/* Cartes formations avec visuel */
+.courses-grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:26px;perspective:1200px}
+.course{border:1.5px solid var(--line);box-shadow:0 16px 38px rgba(7,22,51,.1)}
+.course:hover{transform:translateY(-9px) rotateX(3deg) rotateY(-3deg);box-shadow:0 34px 60px rgba(7,22,51,.24);border-color:var(--gold2)}
+.course .cover{height:auto;aspect-ratio:400/220;display:block;background:#071633;overflow:hidden;transform:none}
+.course .cover:after{display:none}
+.course-visual{width:100%;height:100%;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.course:hover .course-visual{transform:scale(1.07)}
+.cover-tag{position:absolute;left:14px;bottom:12px;background:rgba(7,22,51,.82);color:var(--gold3);border:1px solid rgba(240,217,140,.6);font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:999px;backdrop-filter:blur(5px)}
+.cover-off{position:absolute;top:12px;right:12px;background:#b03a3a;color:#fff;font-weight:800;font-size:14px;padding:7px 12px;border-radius:999px;box-shadow:0 10px 22px rgba(176,58,58,.45)}
+.course .body{padding:24px 24px 26px}
+.course h3{font-size:21px}
+.course-points{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:7px}
+.course-points li{position:relative;padding-left:26px;color:#3c4666;font-size:14px;font-weight:600}
+.course-points li:before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold3),var(--gold2));color:var(--navy);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1.5px dashed var(--line);padding-top:16px;margin-top:auto}
+.price-old{display:block;color:#b03a3a;font-weight:700;font-size:15px;text-decoration:line-through;text-decoration-thickness:2px}
+.price-now{display:block;color:var(--navy);font-family:var(--serif);font-weight:800;font-size:30px;line-height:1.1}
+.price-now small{font-size:15px;color:var(--gold);font-family:var(--sans)}
+.price-note{color:var(--muted);font-size:12px;font-weight:700;text-align:right;max-width:96px}
+.course-cta{width:100%;margin-top:16px}
+
+/* Packs / étapes / communauté */
+.pack{border-radius:26px;backdrop-filter:blur(6px)}
+.pack.best{box-shadow:0 36px 70px rgba(0,0,0,.5),0 0 0 6px rgba(217,182,74,.16)}
+.step .num{width:70px;height:70px;background:linear-gradient(160deg,#fff,#fdf3d8)}
+.counter b{font-size:clamp(40px,5.6vw,58px);background:linear-gradient(95deg,#fff,#f0d98c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.community{background:radial-gradient(820px 380px at 50% -20%,rgba(217,182,74,.32),transparent 60%),linear-gradient(120deg,var(--navy),#10275c)}
+
+/* Pages internes */
+.page-hero{background:radial-gradient(760px 340px at 88% 0%,rgba(217,182,74,.35),transparent 58%),linear-gradient(160deg,#0d2150,#071633 70%);border-bottom:3px solid var(--gold2)}
+.page-hero h1{color:#fff}
+.page-hero .lead{color:#c9d4f2}
+.page-hero .kicker{color:var(--gold3)}
+.panel{border-radius:24px}
+.choice{border-radius:16px}
+.amt-old{color:#b03a3a;font-weight:600;font-size:13px;margin-right:6px}
+footer.site{background:linear-gradient(180deg,#fff,#fdf7e7)}
+
+/* Mobile parfait */
+@media(max-width:880px){
+  .fc2{right:2px}.fc3{display:none}
+  section.block{padding:58px 0}
+}
+@media(max-width:560px){
+  .float-chip{font-size:11.5px;padding:7px 12px}
+  .fc1{left:2px;top:1%}
+  .courses-grid{gap:20px}
+  .course .body{padding:20px 18px 22px}
+  .price-now{font-size:27px}
+  .marquee-track{animation-duration:22s}
+}
+@media(prefers-reduced-motion:reduce){
+  .marquee-track,.float-chip{animation:none}
+  .course:hover .course-visual{transform:none}
+  .grid-5 .card:hover,.course:hover{transform:none}
+}
