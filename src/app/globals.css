@@ -364,3 +364,37 @@ body{padding-bottom:104px}
   .header-actions .btn{padding:9px 11px}
   .admin-row input{width:110px}
 }
+
+/* ---------- Hero logo officiel motion design 3D (2026-12-30) ---------- */
+.hero-art{perspective:1200px}
+.hero-logo-scene{position:relative;width:min(520px,100%);display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d;transform:rotateY(calc(var(--px,0)*9deg)) rotateX(calc(var(--py,0)*-7deg));transition:transform .4s ease-out}
+.hero-halo{position:absolute;top:6%;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(240,217,140,.65),rgba(217,182,74,.18) 55%,transparent 72%);filter:blur(6px);animation:haloPulse 5s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.09);opacity:1}}
+.hero-logo-card{position:relative;z-index:2;width:min(300px,72vw);aspect-ratio:1;border-radius:50%;padding:10px;background:linear-gradient(150deg,#fff,#f7efdb);border:2px solid var(--gold2);box-shadow:0 34px 60px rgba(7,22,51,.28),0 10px 22px rgba(184,145,42,.35),inset 0 2px 10px rgba(255,255,255,.9);animation:logoDecolle 7s ease-in-out infinite;overflow:hidden}
+.hero-logo-card img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.hero-logo-shine{position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-120%);animation:shine 7s ease-in-out infinite;pointer-events:none}
+@keyframes logoDecolle{0%{transform:translateY(14px) scale(.94) rotateX(10deg);opacity:.55}18%{transform:translateY(-10px) scale(1.02) rotateX(0);opacity:1}55%{transform:translateY(-18px) scale(1.03) rotateY(4deg)}100%{transform:translateY(14px) scale(.94) rotateX(10deg);opacity:.55}}
+@keyframes shine{0%,55%{transform:translateX(-120%)}78%,100%{transform:translateX(120%)}}
+.eclat{position:absolute;z-index:1;top:34%;left:50%;width:7px;height:7px;border-radius:2px;background:linear-gradient(135deg,var(--gold3),var(--gold));opacity:0;animation:eclatDisperse 7s ease-out infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes eclatDisperse{0%,12%{transform:translate(0,0) rotate(0) scale(.4);opacity:0}26%{opacity:1}70%,100%{transform:translate(calc((var(--i) - 8.5)*26px),calc(-120px - (var(--i) - 8.5)*(var(--i) - 8.5)*1.4px)) rotate(320deg) scale(1);opacity:0}}
+.hero-definition{position:relative;z-index:2;margin-top:26px;text-align:center;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 22px 44px rgba(7,22,51,.16);animation:definitionReveal 7s ease-in-out infinite;max-width:480px}
+.hero-definition b{font-family:var(--serif);letter-spacing:.18em;color:var(--navy);font-size:17px}
+.hero-definition p{color:var(--muted);margin:8px 0 14px;line-height:1.6;font-size:14.5px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hero-chips span{font-size:12.5px;font-weight:700;color:var(--navy);background:linear-gradient(160deg,#fff8e1,var(--cream2));border:1px solid var(--gold2);border-radius:999px;padding:6px 12px;box-shadow:0 5px 12px rgba(184,145,42,.18)}
+@keyframes definitionReveal{0%,16%{opacity:.25;transform:translateY(22px) rotateX(9deg)}38%,88%{opacity:1;transform:none}100%{opacity:.25;transform:translateY(22px) rotateX(9deg)}}
+/* profondeur 3D générale renforcée, légère mobile */
+.card,.pack,.faq-item,.cert-box,.panel{transform-style:preserve-3d}
+.course .cover{transform:translateZ(24px)}
+.card .ic{transform:translateZ(30px);box-shadow:0 12px 22px rgba(7,22,51,.14)}
+.step .num{transform:translateZ(26px)}
+.adv .ic{filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.btn{box-shadow:0 8px 18px rgba(7,22,51,.14)}
+.btn:active{transform:translateY(1px) scale(.99)}
+@media(max-width:880px){.hero-logo-card{width:min(250px,68vw)}.hero-definition{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){
+  .hero-logo-card,.hero-logo-shine,.hero-halo,.eclat,.hero-definition{animation:none}
+  .eclat{display:none}
+  .hero-definition{opacity:1;transform:none}
+  .hero-logo-scene{transform:none;transition:none}
+}

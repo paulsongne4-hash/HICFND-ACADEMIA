@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     await db.from("audit_logs").insert({
       action: "code_admin_refuse", detail: `tentative ${tentatives}`,
     }).then(() => undefined, () => undefined);
-    return NextResponse.json({ error: "Code administrateur incorrect." }, { status: 403 });
+    return NextResponse.json({ error: "Code incorrect." }, { status: 403 });
   }
   await db.from("admin_code")
     .update({ tentatives: 0, bloque_jusqua: null }).eq("id", 1);

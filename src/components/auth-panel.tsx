@@ -59,6 +59,16 @@ function GoogleG() {
   );
 }
 
+// Timeout clair : jamais de spinner infini sur connexion lente.
+function avecTimeout<T>(promesse: PromiseLike<T>, ms = 12000): Promise<T> {
+  return Promise.race([
+    Promise.resolve(promesse),
+    new Promise<T>((_, rejeter) =>
+      setTimeout(() => rejeter(new Error("TIMEOUT")), ms)),
+  ]);
+}
+const MSG_LENT = "La connexion prend trop de temps (réseau lent). Réessayez, ou utilisez Continuer avec Google / votre code d'accès.";
+
 export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
   const [tab, setTab] = useState<"principal" | "code">("principal");
   const [nom, setNom] = useState("");
@@ -78,21 +88,31 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
   const [busy, setBusy] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [codeAdmin, setCodeAdmin] = useState("");
+  const [taps, setTaps] = useState<{n:number;t:number}>({n:0,t:0});
 
   async function connexionAdmin(e: React.FormEvent) {
     e.preventDefault();
-    if (codeAdmin.trim().length < 4) return setMsg("Entrez le code administrateur.");
+    if (codeAdmin.trim().length < 4) return setMsg("Entrez votre code.");
     setBusy(true); setMsg("");
     try {
-      const r = await fetch("/api/admin/code/connexion", {
+      const r = await avecTimeout(fetch("/api/admin/code/connexion", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: codeAdmin.trim() }),
-      });
+      }));
       const d = await r.json().catch(() => ({}));
-      if (r.ok) window.location.href = "/gestion";
-      else setMsg(d.error || "Code administrateur incorrect.");
-    } catch { setMsg("Connexion administrateur momentanément indisponible."); }
-    setBusy(false);
+      if (r.ok) { window.location.href = "/gestion"; return; }
+      setMsg(d.error || "Code incorrect.");
+    } catch (err) {
+      setMsg(err instanceof Error && err.message === "TIMEOUT" ? MSG_LENT
+        : "Connexion momentanément indisponible, réessayez.");
+    } finally { setBusy(false); }
+  }
+  // Entrée secrète non libellée : 5 taps rapides sur le logo.
+  function tapLogo() {
+    const maintenant = Date.now();
+    const n = maintenant - taps.t < 2500 ? taps.n + 1 : 1;
+    setTaps({ n, t: maintenant });
+    if (n >= 5) { setAdminOpen(true); setTaps({ n: 0, t: 0 }); }
   }
   const configured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -121,13 +141,16 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     const sb = supabaseBrowser();
     if (!sb) return setMsg(AUTH_NOT_CONFIGURED);
     setBusy(true);
-    const { data, error } = await sb.auth.signUp({
+    let data, error;
+    try {
+    ({ data, error } = await avecTimeout(sb.auth.signUp({
       email: email.trim(), password,
       options: {
         emailRedirectTo: window.location.origin + "/auth/callback",
         data: { nom_complet: nom.trim(), telephone: telephone.trim(), pays, ville: ville.trim() },
       },
-    });
+    })));
+    } catch { setBusy(false); return setMsg(MSG_LENT); }
     setBusy(false);
     if (error) return setMsg("Inscription impossible : " + error.message);
     if (data.session) {
@@ -145,9 +168,12 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     const sb = supabaseBrowser();
     if (!sb) return setMsg(AUTH_NOT_CONFIGURED);
     setBusy(true); setMsg("");
-    const { error } = await sb.auth.verifyOtp({
-      email: email.trim(), token: codeVerif.trim(), type: "signup",
-    });
+    let error;
+    try {
+      ({ error } = await avecTimeout(sb.auth.verifyOtp({
+        email: email.trim(), token: codeVerif.trim(), type: "signup",
+      })));
+    } catch { setBusy(false); return setMsg(MSG_LENT); }
     setBusy(false);
     if (error) return setMsg("Code refusé : " + error.message);
     window.location.href = "/mon-espace";
@@ -170,10 +196,21 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     const sb = supabaseBrowser();
     if (!sb) return setMsg(AUTH_NOT_CONFIGURED);
     setBusy(true);
-    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (error) return setMsg("Connexion refusée : e-mail ou mot de passe incorrect.");
-    window.location.href = "/mon-espace";
+    try {
+      const { data, error } = await avecTimeout(
+        sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password }));
+      if (error) {
+        const m = (error.message || "").toLowerCase();
+        setMsg(m.includes("not confirmed") || m.includes("confirm")
+          ? "Votre e-mail n'est pas encore vérifié : entrez le code reçu par e-mail, ou utilisez Continuer avec Google."
+          : "Connexion refusée : e-mail ou mot de passe incorrect.");
+        return;
+      }
+      if (data.session) { window.location.href = "/mon-espace"; return; }
+      setMsg("Session non établie, réessayez ou utilisez Continuer avec Google.");
+    } catch {
+      setMsg(MSG_LENT);
+    } finally { setBusy(false); }
   }
 
   async function motDePasseOublie() {
@@ -191,23 +228,23 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
 
   async function avecCodeAcces(e: React.FormEvent) {
     e.preventDefault(); setMsg("");
-    if (codeAcces.trim().length < 4) return setMsg("Entrez le code d'accès reçu de l'administration.");
+    if (codeAcces.trim().length < 4) return setMsg("Entrez votre code d'accès.");
     setBusy(true);
     try {
-      const r = await fetch("/api/auth/code-acces", {
+      const r = await avecTimeout(fetch("/api/auth/code-acces", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: codeAcces.trim() }),
-      });
+      }));
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
         setMsg(d.error || "Code d'accès refusé.");
       } else {
         window.location.href = "/mon-espace";
       }
-    } catch {
-      setMsg("Connexion impossible pour le moment, réessayez.");
-    }
-    setBusy(false);
+    } catch (err) {
+      setMsg(err instanceof Error && err.message === "TIMEOUT" ? MSG_LENT
+        : "Connexion impossible pour le moment, réessayez.");
+    } finally { setBusy(false); }
   }
 
   async function google() {
@@ -223,7 +260,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     });
     if (error || !data?.url) {
       setBusy(false);
-      return setMsg("La connexion Google est en cours d'activation par l'administration. Utilisez pour le moment votre e-mail et votre mot de passe, ou votre code d'accès.");
+      return setMsg("La connexion Google n'a pas abouti. Utilisez votre e-mail et votre mot de passe, ou votre code d'accès.");
     }
     // Vérification préalable : si le fournisseur Google n'est pas encore
     // activé côté serveur, on affiche un message propre ici, jamais la
@@ -232,7 +269,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
       const r = await fetch(data.url, { redirect: "manual" });
       if (r.type !== "opaqueredirect" && !r.ok) {
         setBusy(false);
-        return setMsg("La connexion Google est en cours d'activation par l'administration. Utilisez pour le moment votre e-mail et votre mot de passe, ou votre code d'accès.");
+        return setMsg("La connexion Google n'a pas abouti. Utilisez votre e-mail et votre mot de passe, ou votre code d'accès.");
       }
     } catch { /* réseau : on laisse le navigateur suivre la redirection */ }
     window.location.href = data.url;
@@ -240,7 +277,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
 
   return (
     <div className="panel">
-      <div className="auth-logo">
+      <div className="auth-logo" onClick={tapLogo}>
         <img src={LOGO_ACADEMIA} alt="Logo HICFND ACADEMIA" width={92} height={92} />
       </div>
       <button type="button" className="btn btn-google btn-google-top" onClick={google} disabled={busy}>
@@ -265,12 +302,12 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
       {tab === "code" ? (
         <form onSubmit={avecCodeAcces}>
           <p className="note">
-            L&apos;administration vous a déjà inscrit et envoyé un code d&apos;accès ?
+            Vous avez reçu un code d&apos;accès ?
             Entrez-le ici, le code seul suffit : la formation incluse dans votre inscription est déjà
             réglée, vous ne payez pas une deuxième fois. Les autres formations
             restent à acheter normalement.
           </p>
-          <label>Code d&apos;accès reçu de l&apos;administration</label>
+          <label>Votre code d&apos;accès</label>
           <input autoComplete="one-time-code" placeholder="Votre code d'accès"
             value={codeAcces} onChange={(e) => setCodeAcces(e.target.value)} />
           <button className="btn btn-navy" type="submit" disabled={busy}>
@@ -361,20 +398,13 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
       )}
 
       {msg && <p className="auth-msg" role="status">{msg}</p>}
-      {mode === "connexion" && (
-        <p className="note" style={{ textAlign: "center", marginTop: 18 }}>
-          <a href="#" onClick={(e) => { e.preventDefault(); setAdminOpen((o) => !o); }}>
-            Code administrateur
-          </a>
-        </p>
-      )}
       {mode === "connexion" && adminOpen && (
         <form onSubmit={connexionAdmin}>
-          <PasswordField label="Code administrateur" value={codeAdmin}
+          <PasswordField label="Code" value={codeAdmin}
             onChange={setCodeAdmin} autoComplete="one-time-code"
-            placeholder="Votre code secret administrateur" />
+            placeholder="••••••••" />
           <button className="btn btn-gold" type="submit" disabled={busy}>
-            {busy ? "Vérification…" : "Ouvrir la gestion"}
+            {busy ? "Vérification…" : "Continuer"}
           </button>
         </form>
       )}

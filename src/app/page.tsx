@@ -1,6 +1,7 @@
 import { FORMATIONS } from "@/lib/config";
 import { Shell, Icon } from "@/components/ui";
 import { CertVerify } from "@/components/cert-verify";
+import { LOGO_ACADEMIA } from "@/lib/logos";
 
 const FAQ = [
   ["Comment rejoindre l'académie ?", "Inscrivez-vous d'abord avec toutes vos informations, validez le code reçu par e-mail, puis choisissez vos formations ou un pack. Si l'administration vous a inscrit directement, utilisez le code d'accès qu'elle vous a envoyé."],
@@ -45,69 +46,34 @@ const ETAPES = [
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 
 function HeroArt() {
-  const leaves = (flip: boolean) => (
-    <g transform={flip ? "translate(520,0) scale(-1,1)" : undefined} fill="#c9a227">
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-        const y = 318 - i * 34;
-        const x = 78 - Math.sin(i * 0.55) * 26;
-        return (
-          <ellipse key={i} cx={x} cy={y} rx="30" ry="11"
-            transform={`rotate(${-52 + i * 7} ${x} ${y})`} opacity={0.92 - i * 0.05} />
-        );
-      })}
-      <path d="M96 336 C58 268 52 196 74 122" stroke="#b8912a" strokeWidth="4" fill="none" strokeLinecap="round" />
-    </g>
-  );
+  // Vrai logo officiel fourni (jamais redessiné) : il s'affiche, se décolle
+  // doucement en 3D, des éclats dorés se dispersent et révèlent ce que fait
+  // l'institut et ses types de formations.
+  const eclats = Array.from({ length: 18 }, (_, i) => i);
+  const domaines = ["Marketing digital", "Intelligence artificielle",
+    "Vidéos IA", "Affiches IA", "E-commerce & import", "Réseaux sociaux",
+    "Vente de formations", "CapCut"];
   return (
-    <svg className="art" viewBox="0 0 520 400" role="img" aria-label="Livres de l'académie, chapeau de diplômé et lauriers dorés">
-      <defs>
-        <linearGradient id="bk1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1d3577" /><stop offset="1" stopColor="#071633" />
-        </linearGradient>
-        <linearGradient id="bk2" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#efe3c2" />
-        </linearGradient>
-        <linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f0d98c" /><stop offset="1" stopColor="#b8912a" />
-        </linearGradient>
-      </defs>
-      {leaves(false)}
-      {leaves(true)}
-      <ellipse cx="260" cy="362" rx="168" ry="17" fill="#071633" opacity="0.14" />
-      {/* livre du bas */}
-      <g>
-        <path d="M118 300 L402 300 L388 344 Q260 358 132 344 Z" fill="url(#bk1)" stroke="#c9a227" strokeWidth="2" />
-        <path d="M118 300 Q260 316 402 300 L402 312 Q260 328 118 312 Z" fill="#f7efdb" />
-        <text x="260" y="338" textAnchor="middle" fill="#e6c65c" fontSize="15" letterSpacing="3" fontFamily="Georgia,serif">HICFND ACADEMIA</text>
-      </g>
-      {/* livre du milieu */}
-      <g>
-        <path d="M138 252 L382 252 L372 294 Q260 306 148 294 Z" fill="url(#bk2)" stroke="#d9c98f" strokeWidth="2" />
-        <path d="M138 252 Q260 266 382 252 L382 263 Q260 277 138 263 Z" fill="#fffdf4" />
-        <text x="260" y="288" textAnchor="middle" fill="#071633" fontSize="13" letterSpacing="4" fontFamily="Georgia,serif">ACADEMIA</text>
-      </g>
-      {/* livre du haut */}
-      <g>
-        <path d="M156 206 L364 206 L356 246 Q260 257 164 246 Z" fill="url(#bk1)" stroke="#c9a227" strokeWidth="2" />
-        <path d="M156 206 Q260 219 364 206 L364 216 Q260 229 156 216 Z" fill="#f7efdb" />
-        <text x="260" y="240" textAnchor="middle" fill="#e6c65c" fontSize="13" letterSpacing="3" fontFamily="Georgia,serif">HICFND ACADEMIA</text>
-      </g>
-      {/* chapeau */}
-      <g>
-        <path d="M196 168 Q260 196 324 168 L324 196 Q260 222 196 196 Z" fill="#0d2150" />
-        <path d="M260 96 L404 152 L260 208 L116 152 Z" fill="#101f4d" stroke="#c9a227" strokeWidth="2" />
-        <path d="M260 96 L404 152 L260 208 L116 152 Z" fill="none" stroke="rgba(240,217,140,.35)" strokeWidth="7" />
-        <path d="M404 152 L404 216" stroke="url(#goldg)" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="404" cy="226" r="10" fill="url(#goldg)" />
-        <circle cx="260" cy="152" r="9" fill="url(#goldg)" />
-      </g>
-      {/* étincelles */}
-      <g fill="#d9b64a">
-        <path d="M96 84 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" />
-        <path d="M436 66 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" />
-        <circle cx="452" cy="150" r="4" /><circle cx="66" cy="168" r="4" />
-      </g>
-    </svg>
+    <div className="hero-logo-scene">
+      <span className="hero-halo" aria-hidden="true" />
+      {eclats.map((i) => (
+        <span key={i} className="eclat" aria-hidden="true"
+          style={{ "--i": i } as React.CSSProperties} />
+      ))}
+      <div className="hero-logo-card">
+        <img src={LOGO_ACADEMIA} alt="Logo officiel HICFND ACADEMIA"
+          width={300} height={300} />
+        <span className="hero-logo-shine" aria-hidden="true" />
+      </div>
+      <div className="hero-definition">
+        <b>HICFND ACADEMIA</b>
+        <p>Institution de formation aux compétences numériques :
+          apprendre, évoluer et construire son avenir.</p>
+        <div className="hero-chips">
+          {domaines.map((d) => <span key={d}>{d}</span>)}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -138,7 +104,7 @@ export default function Page() {
                 <span><Icon name="spark" size={18} /> Assistant IA intégré</span>
               </div>
             </div>
-            <div className="hero-art" aria-hidden="true">
+            <div className="hero-art">
               <span className="orbit"><i /></span>
               <HeroArt />
             </div>
