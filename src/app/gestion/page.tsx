@@ -1,1 +1,5 @@
-export default function Page() { return (<main><h1>Gestion de l'académie</h1><p>HICFND ACADEMIA — page à reconstruire fidèlement depuis l'artefact validé.</p></main>); }
+import { SimplePage } from "@/components/ui";
+export default function Page() {
+  return (<SimplePage title="Espace membre" lead="Cette page est réservée aux membres connectés de HICFND ACADEMIA.">
+    <div className="panel"><a className="btn btn-navy" href="/connexion">Se connecter</a></div></SimplePage>);
+}
