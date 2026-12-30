@@ -1,5 +1,17 @@
 import { FORMATIONS } from "@/lib/config";
 import { Shell, Icon } from "@/components/ui";
+import { CertVerify } from "@/components/cert-verify";
+
+const FAQ = [
+  ["Comment rejoindre l'académie ?", "Inscrivez-vous d'abord avec toutes vos informations, validez le code reçu par e-mail, puis choisissez vos formations ou un pack. Si l'administration vous a inscrit directement, utilisez le code d'accès qu'elle vous a envoyé."],
+  ["Comment payer ma formation ?", "Par mobile money (Mixx, Moov Money, Togocel Money) ou carte bancaire, via notre agrégateur SasPay. Vos salles s'ouvrent après confirmation du paiement."],
+  ["Comment accéder à mes cours ?", "Chaque formation achetée ouvre uniquement sa propre salle dans votre espace membre : cours, ressources, discussion directe avec l'administration et assistant IA."],
+  ["Puis-je acheter plusieurs formations ?", "Oui. Composez votre parcours personnalisé à la carte, le total est calculé automatiquement, ou choisissez le Pack essentiel (60 000 FCFA) ou le Pack intégral VIP (150 000 FCFA, toutes les formations actuelles et futures)."],
+  ["Y a-t-il des cours en direct ?", "Oui, principalement sur Google Meet. Les sessions sont annoncées dans vos salles et les liens sont réservés aux membres autorisés."],
+  ["Comment obtenir mon certificat ?", "Terminez les leçons de votre formation puis réussissez l'examen de fin de formation (5 questions). Votre certificat porte un numéro unique, vérifiable publiquement ci-dessous."],
+  ["Puis-je suivre les formations sur mon téléphone ?", "Oui, l'académie est pensée mobile d'abord : Android, iPhone, tablette et ordinateur, même avec une connexion limitée."],
+  ["Comment contacter l'équipe pédagogique ?", "Directement dans la discussion de chacune de vos salles, dans le chat communautaire, ou via l'assistant IA intégré. Les coordonnées officielles sont publiées par l'administration dans le pied de page."],
+] as const;
 
 const DOMAINES = [
   ["megaphone", "Marketing Digital", "Développez votre présence et attirez plus de clients."],
@@ -266,6 +278,33 @@ export default function Page() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="block" id="faq">
+          <div className="wrap">
+            <p className="kicker">QUESTIONS FRÉQUENTES</p>
+            <h2 className="title">Tout ce qu&apos;il faut savoir</h2>
+            <p className="sub">Notre assistant IA, en bas à droite de votre écran,
+              répond aussi à vos questions à partir des informations publiées.</p>
+            <div className="faq">
+              {FAQ.map(([q, a]) => (
+                <details className="faq-item" key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="block cream" id="certificat">
+          <div className="wrap">
+            <p className="kicker">AUTHENTICITÉ</p>
+            <h2 className="title">Vérifier un certificat</h2>
+            <p className="sub">Chaque certificat HICFND ACADEMIA porte un numéro de suivi
+              unique, inscrit dans nos registres. Entrez-le pour vérifier son authenticité.</p>
+            <CertVerify />
           </div>
         </section>
 

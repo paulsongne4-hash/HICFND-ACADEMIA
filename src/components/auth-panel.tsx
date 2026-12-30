@@ -65,6 +65,24 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
   const [codeVerif, setCodeVerif] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [codeAdmin, setCodeAdmin] = useState("");
+
+  async function connexionAdmin(e: React.FormEvent) {
+    e.preventDefault();
+    if (codeAdmin.trim().length < 4) return setMsg("Entrez le code administrateur.");
+    setBusy(true); setMsg("");
+    try {
+      const r = await fetch("/api/admin/code/connexion", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: codeAdmin.trim() }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) window.location.href = "/gestion";
+      else setMsg(d.error || "Code administrateur incorrect.");
+    } catch { setMsg("Connexion administrateur momentanément indisponible."); }
+    setBusy(false);
+  }
   const configured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
@@ -312,6 +330,23 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
         Continuer avec Google
       </button>
       {msg && <p className="auth-msg" role="status">{msg}</p>}
+      {mode === "connexion" && (
+        <p className="note" style={{ textAlign: "center", marginTop: 18 }}>
+          <a href="#" onClick={(e) => { e.preventDefault(); setAdminOpen((o) => !o); }}>
+            Code administrateur
+          </a>
+        </p>
+      )}
+      {mode === "connexion" && adminOpen && (
+        <form onSubmit={connexionAdmin}>
+          <PasswordField label="Code administrateur" value={codeAdmin}
+            onChange={setCodeAdmin} autoComplete="one-time-code"
+            placeholder="Votre code secret administrateur" />
+          <button className="btn btn-gold" type="submit" disabled={busy}>
+            {busy ? "Vérification…" : "Ouvrir la gestion"}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AssistantFloat } from "@/components/assistant-float";
 
 const PATHS: Record<string, string> = {
   megaphone: "M3 11v3l4 1 2 5h2l-2-5 9 4V5L7 9H3z M18 8a4 4 0 0 1 0 8",
@@ -112,7 +113,7 @@ export function Footer() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  return (<><Header />{children}<Footer /></>);
+  return (<><Header />{children}<Footer /><AssistantFloat /></>);
 }
 
 export function PageHero({ kicker, title, lead }: { kicker: string; title: string; lead: string }) {
