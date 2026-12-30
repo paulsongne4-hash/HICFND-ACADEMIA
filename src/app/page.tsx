@@ -1,29 +1,103 @@
 import { FORMATIONS } from "@/lib/config";
-import { Shell } from "@/components/ui";
+import { Shell, Icon } from "@/components/ui";
 
 const DOMAINES = [
-  ["📣", "Marketing digital", "Attirer, convaincre et vendre en ligne avec méthode."],
-  ["🤖", "Intelligence artificielle", "Maîtriser les outils IA utiles à votre activité."],
-  ["🎬", "Vidéos avec l'IA", "Créer des vidéos professionnelles et publicitaires."],
-  ["🎨", "Affiches avec l'IA", "Concevoir des visuels qui vendent vos produits."],
-  ["🛒", "Commerce électronique", "Vendre vos produits et formations en ligne."],
-  ["📦", "Commander en Chine", "Pinduoduo, 1688 et les bons fournisseurs."],
-  ["📱", "Réseaux sociaux", "Facebook, Instagram et TikTok pour votre business."],
-  ["✍️", "Création de contenus", "Des contenus qui attirent et fidélisent."],
-  ["🎓", "Vente de formations", "Transformer votre savoir en revenu."],
-  ["⚙️", "Outils numériques", "Productivité et organisation au quotidien."],
+  ["megaphone", "Marketing Digital", "Développez votre présence et attirez plus de clients."],
+  ["cpu", "Intelligence Artificielle", "Maîtrisez l'IA et boostez votre productivité."],
+  ["video", "Création de Vidéos IA", "Créez des vidéos captivantes avec l'intelligence artificielle."],
+  ["image", "Création d'Affiches IA", "Des visuels professionnels en quelques clics."],
+  ["cart", "E-commerce & Import", "Apprenez à importer et vendre des produits rentables."],
+  ["share", "Réseaux Sociaux", "Facebook, Instagram, TikTok et plus encore."],
+  ["pen", "Création de Contenu", "Devenez créateur de contenu influent."],
+  ["grad", "Vente de Formations", "Créez et vendez vos propres formations en ligne."],
+  ["tools", "Outils & Productivité", "Maîtrisez les meilleurs outils numériques."],
+  ["plus", "Et bien plus encore…", "De nouvelles formations chaque mois."],
 ] as const;
 
+const COVER_ICONS: Record<string, string> = {
+  "marketing-digital": "megaphone", "maitrise-ia": "cpu", "videos-ia": "video",
+  "affiches-ia": "image", "pinduoduo": "box", "1688": "box",
+  "facebook-instagram": "share", "tiktok": "video",
+  "vente-formations": "grad", "capcut": "video",
+};
+
 const ETAPES = [
-  ["Découvrez", "Explorez les programmes de l'académie."],
-  ["Inscrivez-vous", "Créez votre compte membre."],
-  ["Choisissez", "Formation à la carte ou pack."],
-  ["Payez", "Mobile money ou carte, en sécurité."],
-  ["Rejoignez", "Accédez à vos salles de formation."],
-  ["Progressez", "Apprenez, échangez, certifiez-vous."],
+  ["pen", "Inscrivez-vous", "Créez votre compte en quelques minutes."],
+  ["layers", "Choisissez votre formule", "Pack ou parcours personnalisé."],
+  ["shield", "Effectuez votre paiement", "Paiement sécurisé et rapide."],
+  ["book", "Accédez à vos formations", "Vos salles s'ouvrent automatiquement."],
+  ["target", "Apprenez et progressez", "À votre rythme, avec accompagnement."],
+  ["award", "Obtenez votre certificat", "Validez vos compétences et boostez votre avenir."],
 ] as const;
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
+
+function HeroArt() {
+  const leaves = (flip: boolean) => (
+    <g transform={flip ? "translate(520,0) scale(-1,1)" : undefined} fill="#c9a227">
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const y = 318 - i * 34;
+        const x = 78 - Math.sin(i * 0.55) * 26;
+        return (
+          <ellipse key={i} cx={x} cy={y} rx="30" ry="11"
+            transform={`rotate(${-52 + i * 7} ${x} ${y})`} opacity={0.92 - i * 0.05} />
+        );
+      })}
+      <path d="M96 336 C58 268 52 196 74 122" stroke="#b8912a" strokeWidth="4" fill="none" strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <svg className="art" viewBox="0 0 520 400" role="img" aria-label="Livres de l'académie, chapeau de diplômé et lauriers dorés">
+      <defs>
+        <linearGradient id="bk1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#1d3577" /><stop offset="1" stopColor="#071633" />
+        </linearGradient>
+        <linearGradient id="bk2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#efe3c2" />
+        </linearGradient>
+        <linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f0d98c" /><stop offset="1" stopColor="#b8912a" />
+        </linearGradient>
+      </defs>
+      {leaves(false)}
+      {leaves(true)}
+      <ellipse cx="260" cy="362" rx="168" ry="17" fill="#071633" opacity="0.14" />
+      {/* livre du bas */}
+      <g>
+        <path d="M118 300 L402 300 L388 344 Q260 358 132 344 Z" fill="url(#bk1)" stroke="#c9a227" strokeWidth="2" />
+        <path d="M118 300 Q260 316 402 300 L402 312 Q260 328 118 312 Z" fill="#f7efdb" />
+        <text x="260" y="338" textAnchor="middle" fill="#e6c65c" fontSize="15" letterSpacing="3" fontFamily="Georgia,serif">HICFND ACADEMIA</text>
+      </g>
+      {/* livre du milieu */}
+      <g>
+        <path d="M138 252 L382 252 L372 294 Q260 306 148 294 Z" fill="url(#bk2)" stroke="#d9c98f" strokeWidth="2" />
+        <path d="M138 252 Q260 266 382 252 L382 263 Q260 277 138 263 Z" fill="#fffdf4" />
+        <text x="260" y="288" textAnchor="middle" fill="#071633" fontSize="13" letterSpacing="4" fontFamily="Georgia,serif">ACADEMIA</text>
+      </g>
+      {/* livre du haut */}
+      <g>
+        <path d="M156 206 L364 206 L356 246 Q260 257 164 246 Z" fill="url(#bk1)" stroke="#c9a227" strokeWidth="2" />
+        <path d="M156 206 Q260 219 364 206 L364 216 Q260 229 156 216 Z" fill="#f7efdb" />
+        <text x="260" y="240" textAnchor="middle" fill="#e6c65c" fontSize="13" letterSpacing="3" fontFamily="Georgia,serif">HICFND ACADEMIA</text>
+      </g>
+      {/* chapeau */}
+      <g>
+        <path d="M196 168 Q260 196 324 168 L324 196 Q260 222 196 196 Z" fill="#0d2150" />
+        <path d="M260 96 L404 152 L260 208 L116 152 Z" fill="#101f4d" stroke="#c9a227" strokeWidth="2" />
+        <path d="M260 96 L404 152 L260 208 L116 152 Z" fill="none" stroke="rgba(240,217,140,.35)" strokeWidth="7" />
+        <path d="M404 152 L404 216" stroke="url(#goldg)" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="404" cy="226" r="10" fill="url(#goldg)" />
+        <circle cx="260" cy="152" r="9" fill="url(#goldg)" />
+      </g>
+      {/* étincelles */}
+      <g fill="#d9b64a">
+        <path d="M96 84 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" />
+        <path d="M436 66 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" />
+        <circle cx="452" cy="150" r="4" /><circle cx="66" cy="168" r="4" />
+      </g>
+    </svg>
+  );
+}
 
 export default function Page() {
   return (
@@ -34,77 +108,89 @@ export default function Page() {
             <div>
               <span className="badge">BIENVENUE CHEZ HICFND ACADEMIA</span>
               <h1 className="hero-title">
-                APPRENEZ AUJOURD&apos;HUI. MAÎTRISEZ LE NUMÉRIQUE.{" "}
+                APPRENEZ AUJOURD&apos;HUI.<br />MAÎTRISEZ LE NUMÉRIQUE.<br />
                 <span className="gold">CONSTRUISEZ VOTRE AVENIR.</span>
               </h1>
               <p className="lead">
-                Bienvenue chez HICFND ACADEMIA, votre académie de formation dédiée aux
-                compétences numériques, à l&apos;intelligence artificielle, au marketing
-                digital et aux opportunités du monde connecté.
+                HICFND ACADEMIA est une institution de formation tournée vers l&apos;avenir.
+                Nous vous accompagnons dans l&apos;acquisition de compétences pratiques et
+                stratégiques pour réussir dans le monde numérique.
               </p>
               <div className="hero-cta">
                 <a className="btn btn-navy" href="/formations">Découvrir nos formations</a>
                 <a className="btn btn-white" href="/inscription">Rejoindre l&apos;académie</a>
               </div>
+              <div className="hero-points">
+                <span><Icon name="shield" size={18} /> Paiement sécurisé</span>
+                <span><Icon name="award" size={18} /> Certificat vérifiable</span>
+                <span><Icon name="spark" size={18} /> Assistant IA intégré</span>
+              </div>
             </div>
             <div className="hero-art" aria-hidden="true">
-              <span className="laurel l">🌿</span><span className="laurel r">🌿</span>
-              <div className="books">
-                <div className="cap">🎓</div>
-                <div className="book book1">HICFND</div>
-                <div className="book book2">ACADEMIA</div>
-                <div className="book book3">APPRENDRE • ÉVOLUER</div>
-              </div>
+              <span className="orbit"><i /></span>
+              <HeroArt />
             </div>
           </div>
         </section>
 
         <section className="band">
           <div className="band-in">
-            {[["💻", "Formations en ligne", "Apprenez où que vous soyez, à votre rythme."],
-              ["🛠️", "Compétences pratiques", "Des savoir-faire directement applicables."],
-              ["👥", "Communauté d'apprenants", "Échangez avec les membres de l'académie."],
-              ["🏅", "Certificats vérifiables", "Un numéro unique pour chaque certificat."]]
-              .map(([ic, t, d]) => (
-                <div className="adv" key={t}><span className="ic">{ic}</span>
-                  <div><b>{t}</b><p>{d}</p></div></div>
-              ))}
+            {([
+              ["laptop", "Formations pratiques", "Axées sur les résultats"],
+              ["users", "Formateurs experts", "Professionnels du domaine"],
+              ["clock", "Apprentissage flexible", "À votre rythme, partout"],
+              ["chat", "Communauté active", "Échangez et progressez"],
+            ] as const).map(([ic, t, d]) => (
+              <div className="adv" key={t}>
+                <span className="ic"><Icon name={ic} size={32} /></span>
+                <div><b>{t}</b><p>{d}</p></div>
+              </div>
+            ))}
           </div>
         </section>
 
         <section className="block" id="academie">
           <div className="wrap">
-            <p className="kicker">NOS DOMAINES</p>
+            <p className="kicker">NOS DOMAINES DE FORMATION</p>
             <h2 className="title">Des compétences pour aujourd&apos;hui et pour demain</h2>
-            <p className="sub">Une nouvelle génération de formation : apprentissage pratique,
-              innovation, accessibilité, accompagnement, autonomie et excellence.</p>
-            <div className="grid">
+            <p className="sub">Bienvenue dans une nouvelle génération de formation :
+              apprentissage pratique, innovation, accessibilité, accompagnement,
+              autonomie et excellence.</p>
+            <div className="grid grid-5">
               {DOMAINES.map(([ic, t, d]) => (
                 <article className="card" key={t}>
-                  <div className="ic">{ic}</div><h3>{t}</h3><p>{d}</p>
-                  <a href="/formations"><b>Voir les formations →</b></a>
+                  <div className="ic"><Icon name={ic} size={29} /></div>
+                  <h3>{t}</h3><p>{d}</p>
+                  <a className="more" href="/formations">Voir les formations →</a>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="block" style={{ paddingTop: 0 }}>
+        <section className="block cream" id="catalogue">
           <div className="wrap">
             <p className="kicker">CATALOGUE</p>
             <h2 className="title">Nos formations</h2>
             <p className="sub">Inscrivez-vous d&apos;abord, puis choisissez vos formations.
-              Chaque formation achetée ouvre sa propre salle.</p>
+              Chaque formation achetée ouvre uniquement sa propre salle, avec ses cours,
+              sa discussion directe et l&apos;assistant IA.</p>
             <div className="grid">
               {FORMATIONS.map((f) => (
-                <article className="card" key={f.slug}>
-                  <div className="ic">📘</div><h3>{f.titre}</h3>
-                  <p>Salle dédiée, cours, discussion directe et assistant IA.</p>
-                  <p className="price">
-                    {f.prixNormal ? <s>{fmt(f.prixNormal)} FCFA</s> : null}
-                    {fmt(f.prixPromo)} FCFA
-                  </p>
-                  <a href="/inscription"><b>Rejoindre →</b></a>
+                <article className="card course" key={f.slug}>
+                  <div className="cover">
+                    <span className="play"><Icon name={COVER_ICONS[f.slug] ?? "book"} size={26} /></span>
+                  </div>
+                  <div className="body">
+                    <h3>{f.titre}</h3>
+                    <p>Salle dédiée, cours publiés par l&apos;académie, discussion directe
+                      avec l&apos;administration et assistant IA.</p>
+                    <p className="price">
+                      {f.prixNormal ? <s>{fmt(f.prixNormal)} FCFA</s> : null}
+                      {fmt(f.prixPromo)} <span className="per">FCFA</span>
+                    </p>
+                    <a className="more" href="/inscription">Rejoindre l&apos;académie →</a>
+                  </div>
                 </article>
               ))}
             </div>
@@ -113,27 +199,53 @@ export default function Page() {
 
         <section className="block formules" id="formules">
           <div className="wrap">
-            <p className="kicker">NOS FORMULES</p>
-            <h2 className="title">Choisissez votre parcours</h2>
-            <p className="sub">Après votre inscription, choisissez librement votre formule.</p>
-            <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))" }}>
+            <p className="kicker">NOS FORMULES D&apos;INSCRIPTION</p>
+            <h2 className="title">Choisissez la formule qui correspond à vos objectifs</h2>
+            <p className="sub">Après votre inscription, choisissez librement votre formule.
+              Le paiement se fait par mobile money ou carte bancaire.</p>
+            <div className="packs">
               <article className="pack">
-                <h3>Pack essentiel</h3><div className="amount">60 000 FCFA</div>
-                <ul><li>Marketing digital complet</li><li>Maîtrise de l&apos;IA</li>
-                  <li>Formations principales du pack</li><li>Chat complet des membres</li></ul>
-                <a className="btn btn-white" href="/inscription">Choisir le Pack essentiel</a>
+                <p className="pack-kicker">PACK ESSENTIEL</p>
+                <div className="amount">60 000 <small>FCFA</small></div>
+                <p className="pack-note">L&apos;essentiel pour démarrer fort</p>
+                <ul>
+                  <li>Accès aux formations principales</li>
+                  <li>Marketing digital complet et Maîtrise de l&apos;IA inclus</li>
+                  <li>Accès aux salles essentielles</li>
+                  <li>Ressources pédagogiques</li>
+                  <li>Accès au chat communautaire</li>
+                  <li>Cours en direct sélectionnés</li>
+                </ul>
+                <a className="btn btn-white" href="/inscription">Choisir ce pack</a>
               </article>
               <article className="pack best">
                 <span className="tag">MEILLEUR CHOIX</span>
-                <h3>Pack intégral</h3><div className="amount">150 000 FCFA</div>
-                <ul><li>Toutes les formations actuelles</li><li>Toutes les formations futures gratuites</li>
-                  <li>Membre VIP certifié</li><li>Toutes les salles + chat complet</li></ul>
-                <a className="btn btn-gold" href="/inscription">Devenir VIP certifié</a>
+                <p className="pack-kicker">PACK INTÉGRAL</p>
+                <div className="amount">150 000 <small>FCFA</small></div>
+                <p className="pack-note">Le parcours complet, membre VIP certifié</p>
+                <ul>
+                  <li>Accès à toutes les formations</li>
+                  <li>Toutes les formations futures gratuites</li>
+                  <li>Accès à toutes les salles</li>
+                  <li>Ressources illimitées</li>
+                  <li>Accès au chat communautaire</li>
+                  <li>Tous les cours en direct</li>
+                  <li>Certificat de fin de formation</li>
+                </ul>
+                <a className="btn btn-gold" href="/inscription">Choisir ce pack</a>
               </article>
               <article className="pack">
-                <h3>Parcours personnalisé</h3><div className="amount">À la carte</div>
-                <ul><li>Choisissez vos formations</li><li>Total calculé automatiquement</li>
-                  <li>Une salle par formation achetée</li><li>Chat complet des membres</li></ul>
+                <p className="pack-kicker">PARCOURS PERSONNALISÉ</p>
+                <div className="amount">À la carte</div>
+                <p className="pack-note">Composez votre propre parcours</p>
+                <ul>
+                  <li>Choisissez vos formations</li>
+                  <li>Payez uniquement ce que vous prenez</li>
+                  <li>Total calculé automatiquement</li>
+                  <li>Accès aux salles sélectionnées</li>
+                  <li>Ressources des formations choisies</li>
+                  <li>Cours en direct concernés</li>
+                </ul>
                 <a className="btn btn-white" href="/inscription">Composer mon parcours</a>
               </article>
             </div>
@@ -142,17 +254,31 @@ export default function Page() {
 
         <section className="block" id="parcours">
           <div className="wrap">
-            <p className="kicker">COMMENT ÇA MARCHE</p>
-            <h2 className="title">Votre parcours en 6 étapes</h2>
-            <p className="sub">Simple, guidé, et accompagné par notre assistant IA.</p>
+            <p className="kicker">COMMENT ÇA MARCHE ?</p>
+            <h2 className="title">Votre parcours d&apos;apprentissage en 6 étapes</h2>
+            <p className="sub">Simple, guidé, et accompagné par notre assistant IA
+              à chaque étape.</p>
             <div className="steps">
-              {ETAPES.map(([t, d], i) => (
-                <div className="step" key={t}><div className="num">{i + 1}</div><b>{t}</b><p>{d}</p></div>
+              {ETAPES.map(([ic, t, d], i) => (
+                <div className="step" key={t}>
+                  <div className="num"><Icon name={ic} size={27} /><span className="n">{i + 1}</span></div>
+                  <b>{t}</b><p>{d}</p>
+                </div>
               ))}
             </div>
-            <p style={{ textAlign: "center", marginTop: 44 }}>
-              <a className="btn btn-navy" href="/inscription">Rejoindre l&apos;académie</a>
-            </p>
+          </div>
+        </section>
+
+        <section className="community">
+          <div className="wrap">
+            <p className="kicker">REJOIGNEZ UNE COMMUNAUTÉ D&apos;APPRENANTS AMBITIEUX</p>
+            <div className="counters">
+              <div className="counter"><b>10</b><span>Formations au catalogue</span></div>
+              <div className="counter"><b>10</b><span>Salles dédiées</span></div>
+              <div className="counter"><b>2</b><span>Packs, dont le VIP certifié</span></div>
+              <div className="counter"><b>1</b><span>Communauté, un chat complet</span></div>
+            </div>
+            <a className="btn btn-gold" href="/inscription">Rejoindre l&apos;académie maintenant</a>
           </div>
         </section>
       </main>
