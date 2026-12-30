@@ -15,4 +15,4 @@ export function supabaseBrowser(): SupabaseClient | null {
 }
 
 export const AUTH_NOT_CONFIGURED =
-  "La connexion par e-mail et Google sera activée dès que Supabase sera branché au site. Pour le moment, aucune inscription n'a été envoyée.";
+  "L'inscription et la connexion seront activées dès que la base de données de l'académie sera branchée au site. Pour le moment, aucune information n'a été envoyée.";

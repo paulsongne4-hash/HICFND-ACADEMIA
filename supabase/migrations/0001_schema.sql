@@ -6,6 +6,8 @@ create table if not exists profiles (
   nom text not null,
   email text unique,
   telephone text,
+  pays text,
+  ville text,
   photo_url text,
   statut text not null default 'actif' check (statut in ('actif','banni')),
   certifie boolean not null default false,

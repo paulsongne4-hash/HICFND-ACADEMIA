@@ -5,7 +5,7 @@ export default function Page() {
   return (
     <Shell>
       <PageHero kicker="INSCRIPTION" title="Rejoindre l'académie"
-        lead="Inscrivez-vous d'abord avec le code envoyé par e-mail ou avec Google, puis choisissez vos formations, le Pack essentiel ou le Pack intégral VIP." />
+        lead="Inscrivez-vous avec toutes vos informations, vérifiez votre e-mail avec le code reçu, puis choisissez vos formations, le Pack essentiel ou le Pack intégral VIP. L'administration vous a déjà inscrit ? Utilisez votre code d'accès." />
       <main className="page wide">
         <div className="auth-layout">
           <AuthPanel mode="inscription" />

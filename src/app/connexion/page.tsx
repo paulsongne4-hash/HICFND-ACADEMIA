@@ -5,12 +5,11 @@ export default function Page() {
   return (
     <Shell>
       <PageHero kicker="CONNEXION" title="Se connecter"
-        lead="Retrouvez vos formations, vos salles et la communauté HICFND ACADEMIA avec le code envoyé par e-mail ou avec Google." />
+        lead="Retrouvez vos formations, vos salles et la communauté HICFND ACADEMIA avec votre e-mail et votre mot de passe, ou avec le code d'accès envoyé par l'administration." />
       <main className="page wide">
         <div className="auth-layout">
           <div>
             <AuthPanel mode="connexion" />
-            <p className="note">Pas encore membre ? <a href="/inscription"><b>Rejoindre l&apos;académie</b></a>.</p>
           </div>
           <aside className="auth-side">
             <h2>Bon retour parmi nous</h2>
