@@ -13,8 +13,10 @@ export function Header() {
           <a href="/#formules">Programmes</a><a href="/#academie">Académie</a>
           <a href="/#parcours">Comment ça marche</a><a href="/#contact">Contact</a>
         </nav>
-        <a href="/connexion">Se connecter</a>
-        <a className="btn btn-navy" href="/inscription">Rejoindre l&apos;académie</a>
+        <div className="header-actions">
+          <a href="/connexion">Se connecter</a>
+          <a className="btn btn-navy" href="/inscription">Rejoindre l&apos;académie</a>
+        </div>
       </div>
     </header>
   );
