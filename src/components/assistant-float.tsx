@@ -59,8 +59,7 @@ export function AssistantFloat() {
     <>
       <button type="button" className="ia-float" aria-label="Assistant IA HICFND"
         onClick={() => setOpen((o) => !o)}>
-        <LogoIA size={58} />
-        <span>IA</span>
+        <LogoIA size={64} />
       </button>
       {open && (
         <div className="ia-panel" role="dialog" aria-label="Assistant IA">

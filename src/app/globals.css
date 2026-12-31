@@ -1145,3 +1145,118 @@ button.chan{display:block;width:100%;text-align:left;background:none;border:0;cu
 .formules-note{max-width:820px;margin:40px auto 0;text-align:center;color:#c3d0e8;font-size:14px;line-height:1.7}
 @media(max-width:980px){.benefits-in{grid-template-columns:repeat(2,1fr)}.domaines-10{grid-template-columns:repeat(2,1fr)}.presentation-grid,.faq-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.benefits-in{grid-template-columns:1fr}.domaines-10{grid-template-columns:1fr}.vip-badge{display:none}}
+
+/* =====================================================================
+   IDENTITÉ EXACTE AVEC LE DESIGN APPROUVÉ ICI (2026-12-31, correction
+   critique) : la production hébergée = l'artefact testé, point par
+   point. Cette couche finale écrase les anciennes couches CSS qui
+   déformaient le rendu (bouton navy doré, bouton blanc invisible,
+   footer navy, capitales Cinzel, étapes 2 colonnes…).
+   ===================================================================== */
+:root{--serif:Georgia,"Playfair Display","Times New Roman",serif}
+.brand-txt b{font-family:var(--font-cinzel),Georgia,serif}
+nav.main{text-transform:none;font-size:14.5px;letter-spacing:0}
+.btn{border-radius:9px}
+.hero-blanc .badge{background:transparent;border:none;box-shadow:none;color:#a47c20;
+  letter-spacing:.22em;font-size:11px;padding:0}
+.hero-blanc .badge:before{display:none}
+.hero-blanc h1.hero-title{font-size:clamp(32px,4.6vw,54px);line-height:1.18;font-weight:700}
+.hero-blanc p.lead{font-size:16px}
+.hero-blanc .hero-cta{gap:12px;margin-top:26px}
+.hero-blanc .hero-cta .btn,.presentation-grid .hero-cta .btn{border-radius:9px;
+  padding:13px 24px;min-height:48px;flex:none;width:auto}
+.hero .btn-navy,.hero-blanc .btn-navy{background:#0a1f44;color:#fff;border-color:#0a1f44}
+.hero .btn-white,.hero-blanc .btn-white{background:#fff;color:var(--navy);border:1.5px solid var(--line2)}
+.hero .btn-white:hover,.hero-blanc .btn-white:hover{border-color:var(--gold2);color:#7c5e14;background:#fffdf7}
+.hero-art-img{width:min(520px,100%);height:auto;display:block;
+  -webkit-mask-image:radial-gradient(ellipse 92% 92% at 50% 50%,#000 78%,transparent 100%);
+  mask-image:radial-gradient(ellipse 92% 92% at 50% 50%,#000 78%,transparent 100%)}
+h2.title{font-size:clamp(27px,3.4vw,38px);line-height:1.25}
+.kicker{font-size:11px;letter-spacing:.3em}
+.presentation-copy h2.title{font-size:clamp(28px,3.4vw,38px)}
+.video-panel video{border-radius:16px;border:1px solid var(--line2);box-shadow:0 18px 40px rgba(7,22,51,.12)}
+.video-overlay{background:transparent;flex-direction:column;gap:14px;display:flex;align-items:center;justify-content:center}
+.video-play{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#f0d98c,#c9a227);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(160,120,20,.45);padding-left:5px}
+.video-lire{background:rgba(255,253,247,.92);color:var(--navy);font-weight:700;font-size:14px;
+  padding:8px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(7,22,51,.18)}
+.domain-card h3{font-family:var(--sans);font-size:16.5px;font-weight:800}
+.domain-card .ic{width:56px;height:56px;border-width:1.5px}
+.formules-note{color:#5a637e}
+.pack .amount{font-size:36px}
+.steps{gap:18px}
+.steps:before{display:none}
+.step .num{width:58px;height:58px;border-width:1.5px;box-shadow:none;margin-bottom:6px;color:#8a6d14}
+.step .n{position:static;display:block;background:none;color:#a47c20;font-size:15px;
+  font-weight:700;width:auto;height:auto;margin:0 auto 8px}
+.step b{color:#1a2340}
+.counters .counter b{font-size:clamp(32px,4.4vw,44px)}
+.side-card h3{display:flex;align-items:center;gap:9px}
+.side-card h3 svg{color:#a47c20;flex:none}
+.cert-navy{background:linear-gradient(165deg,var(--navy2),var(--navy));border-color:rgba(217,182,74,.5);color:#fff}
+.cert-navy h3{color:#fff}
+.cert-navy h3 svg{color:var(--gold3)}
+.cert-navy p{color:#c7cee3}
+.cert-row{display:flex;gap:10px;margin-top:16px}
+.cert-row input{flex:1;min-width:0;background:#fff;border:none;border-radius:9px;padding:13px 14px;font-size:15px}
+.cert-row .btn{flex:none;padding:13px 22px}
+.cert-navy .auth-msg{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(217,182,74,.5)}
+footer.site{background:linear-gradient(180deg,#fff,#fdf7e7);color:#5a637e;border-top:1px solid var(--line2)}
+footer.site h4{color:var(--navy)}
+footer.site .foot a{color:#5a637e}
+footer.site .foot a:hover{color:#a47c20}
+.foot-brand p{color:#5a637e}
+.foot-brand .brand-txt b{color:var(--navy)}
+.foot-slogan{text-align:center;color:#a47c20;font-weight:800;letter-spacing:.24em;
+  font-size:12.5px;margin:44px 0 8px}
+.copy{color:#8a90a5;border-top:none;margin-top:0;padding-top:0}
+.ia-float{right:16px;bottom:16px}
+.ia-float .crest{border:2.5px solid var(--gold2);box-shadow:0 12px 28px rgba(7,22,51,.35)}
+.ia-panel{bottom:96px}
+.mobile-menu{display:none;margin-left:auto}
+.burger{width:46px;height:46px;border:1.5px solid var(--line2);border-radius:11px;background:#fff;
+  color:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mobile-nav{position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--line2);
+  box-shadow:0 24px 44px rgba(7,22,51,.14);padding:14px 22px 20px;display:grid;z-index:99}
+.mobile-nav a{padding:13px 2px;font-size:16px;color:#1a2340;border-bottom:1px solid #f3ecd9}
+.mobile-nav-auth{margin:14px 0 0;font-size:13.5px;color:#5a637e}
+.mobile-nav-auth a{border:none;padding:0;font-size:13.5px;color:#0a1f44;font-weight:700;text-decoration:underline}
+header.site{position:sticky}
+.photo-card{border:1px solid var(--line2);border-radius:14px;padding:18px;margin-top:22px;background:#fffdf8}
+.photo-card b{color:var(--navy)}
+.photo-initial{width:58px;height:58px;border-radius:50%;background:#0a1f44;color:#f0d98c;flex:none;
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;font-weight:700}
+.photo-btn{display:inline-block;margin-top:10px;border:1.5px solid var(--line2);border-radius:9px;
+  padding:9px 16px;font-weight:700;color:var(--navy);cursor:pointer;background:#fff;font-size:14px}
+.auth-legal-links{margin:14px 0 0;font-size:14px}
+.auth-legal-links a{color:#0a1f44;font-weight:700;text-decoration:underline}
+.auth-switch{text-align:center;margin-top:16px}
+.auth-switch a{color:#0a1f44;text-decoration:underline}
+@media(max-width:1020px){.mobile-menu{display:block}}
+@media(max-width:880px){
+  .steps{grid-template-columns:1fr;gap:36px;max-width:340px;margin:0 auto}
+  .hero-blanc .hero-in{padding-top:34px;padding-bottom:40px}
+  .benefits-in{grid-template-columns:1fr;gap:4px;padding:18px 20px}
+  .benefit{padding:10px 4px}
+}
+@media(max-width:560px){
+  .hero-blanc h1.hero-title{font-size:31px}
+  .hero-blanc .hero-cta .btn,.presentation-grid .hero-cta .btn{flex:none;width:auto;padding:12px 20px;font-size:14.5px}
+  .hero-parcours{font-size:13.5px}
+  .page-hero-in{padding:34px 18px 28px}
+  .auth-logo img{width:64px;height:64px}
+  .btn-google-top{padding:15px 20px}
+  .cert-row{flex-direction:row}
+  .foot{gap:26px}
+}
+.hero-blanc .badge{text-transform:uppercase}
+.video-overlay .video-play{background:linear-gradient(135deg,#f0d98c,#c9a227);color:#071633;padding:0 0 0 5px;border-radius:50%}
+.video-overlay .video-lire{background:rgba(255,253,247,.92);color:var(--navy);padding:8px 18px}
+footer.site .foot-brand .brand-txt b{color:var(--navy)}
+footer.site .foot a.btn{color:#fff}
+footer.site .brand{flex-direction:row;align-items:center}
+@media(max-width:560px){
+  .presentation-grid .hero-cta{flex-wrap:nowrap;gap:10px}
+  .presentation-grid .hero-cta .btn{padding:12px 14px;font-size:13.5px;white-space:nowrap}
+  .kicker{letter-spacing:.22em}
+}

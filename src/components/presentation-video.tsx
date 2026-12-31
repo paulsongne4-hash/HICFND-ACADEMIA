@@ -129,7 +129,7 @@ export function PresentationVideo() {
     <figure className="video-panel" id="presentation-video">
       <video
         ref={ref}
-        controls
+        controls={enLecture || etat === "pret"}
         preload="none"
         playsInline
         poster={poster}
@@ -142,13 +142,12 @@ export function PresentationVideo() {
       </video>
       {!enLecture && etat !== "chargement" && (
         <button type="button" className="video-overlay" onClick={() => void lire()}
-          aria-label={etat === "erreur" ? "Réessayer de charger la vidéo" : "Lire la vidéo de présentation"}>
-          <span>
-            {etat === "erreur"
-              ? "⚠ Chargement interrompu — appuyez pour réessayer"
-              : etat === "pret"
-                ? "▶ Lecture prête — appuyez pour regarder"
-                : "▶ Regarder la présentation (49 s)"}
+          aria-label={etat === "erreur" ? "Réessayer de charger la vidéo" : "Lire la présentation"}>
+          <span className="video-play" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#071633" /></svg>
+          </span>
+          <span className="video-lire">
+            {etat === "erreur" ? "Chargement interrompu — réessayer" : "Lire la présentation"}
           </span>
         </button>
       )}
@@ -163,9 +162,7 @@ export function PresentationVideo() {
           </>
         ) : etat === "erreur" ? (
           "La vidéo n'a pas pu se charger (réseau lent). Appuyez sur le bouton pour réessayer."
-        ) : (
-          "HICFND : Haute Institut de Commerce, de Formation Numérique et Digital — qui nous sommes, ce que nous formons."
-        )}
+        ) : null}
       </figcaption>
     </figure>
   );

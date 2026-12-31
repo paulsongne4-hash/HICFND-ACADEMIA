@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AssistantFloat } from "@/components/assistant-float";
 import { AuthActions } from "@/components/auth-actions";
+import { MobileMenu } from "@/components/mobile-menu";
 import { Motion } from "@/components/motion";
 import { LOGO_ACADEMIA } from "@/lib/logos";
 import { HICFND_SIGNIFICATION } from "@/lib/config";
@@ -68,6 +69,7 @@ export function Header() {
           <a href="/#fonctionnement">Comment ça marche</a><a href="/#contact">Contact</a>
         </nav>
         <AuthActions />
+        <MobileMenu />
       </div>
     </header>
   );
@@ -99,15 +101,15 @@ export function Footer() {
             <a href="/formations">Pinduoduo</a></div>
           <div><h4>Ressources</h4>
             <a href="/#faq">FAQ</a><a href="/mon-espace">Centre d&apos;aide</a>
-            <a href="/conditions">Conditions d&apos;utilisation</a>
+            <a href="/conditions">Conditions générales d&apos;utilisation et de vente</a>
             <a href="/confidentialite">Politique de confidentialité</a></div>
           <div><h4>Contact</h4>
             <p>L&apos;équipe pédagogique répond aux membres depuis la
               discussion de leurs salles et le chat de l&apos;académie.</p>
             <a className="btn btn-navy btn-sm" href="/inscription">Rejoindre l&apos;académie</a></div>
         </div>
-        <p className="copy">Apprendre · Évoluer · Construire son avenir<br />
-          © {new Date().getFullYear()} HICFND ACADEMIA — Tous droits réservés.</p>
+        <p className="foot-slogan">APPRENDRE · ÉVOLUER · CONSTRUIRE SON AVENIR</p>
+        <p className="copy">© {new Date().getFullYear()} HICFND ACADEMIA — Tous droits réservés.</p>
       </div>
     </footer>
   );

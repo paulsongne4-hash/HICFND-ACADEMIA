@@ -4,6 +4,7 @@ import { Shell, Icon } from "@/components/ui";
 import { CertVerify } from "@/components/cert-verify";
 import { PresentationVideo } from "@/components/presentation-video";
 import { HeroAuthLine } from "@/components/hero-auth";
+import { HERO_ART } from "@/lib/hero-art";
 
 // Landing alignée sur le design testé et approuvé ici (artefact
 // HICFND ACADEMIA) : ce qui est testé ici est exactement ce qui est
@@ -11,11 +12,11 @@ import { HeroAuthLine } from "@/components/hero-auth";
 // compteurs sont les chiffres réels de la base (jamais ceux de test).
 
 const FAQ = [
-  ["Comment rejoindre l'académie ?", "Inscrivez-vous d'abord avec toutes vos informations, validez le code reçu par e-mail, puis choisissez vos formations ou un pack. Si l'administration vous a inscrit directement, utilisez le code d'accès qu'elle vous a envoyé."],
+  ["Comment rejoindre HICFND ACADEMIA ?", "Inscrivez-vous d'abord avec toutes vos informations, validez le code reçu par e-mail, puis choisissez vos formations ou un pack. Si l'administration vous a inscrit directement, utilisez le code d'accès qu'elle vous a envoyé."],
   ["Comment payer ma formation ?", "Paiement sécurisé SasPay (mobile money Mixx, Moov Money, Togocel Money et carte bancaire). Tout le monde peut payer, même sans être déjà membre : votre compte est créé ou relié automatiquement, et vos salles s'ouvrent après confirmation du paiement."],
   ["Comment accéder à mes cours ?", "Chaque formation achetée ouvre uniquement sa propre salle dans votre espace membre : cours, ressources, discussion directe avec l'administration et assistant IA."],
   ["Puis-je acheter plusieurs formations ?", "Oui. Composez votre parcours personnalisé à la carte, le total est calculé automatiquement, ou choisissez le Pack essentiel (60 000 FCFA) ou le Pack intégral VIP (150 000 FCFA, toutes les formations actuelles et futures)."],
-  ["Y a-t-il des cours en direct ?", "Oui, principalement sur Google Meet. Les sessions sont annoncées dans vos salles et les liens sont réservés aux membres autorisés."],
+  ["Comment fonctionnent les cours en direct ?", "Oui, principalement sur Google Meet. Les sessions sont annoncées dans vos salles et les liens sont réservés aux membres autorisés."],
   ["Comment obtenir mon certificat ?", "Terminez les leçons de votre formation puis réussissez l'examen de fin de formation (5 questions). Votre certificat porte un numéro unique, vérifiable publiquement ci-contre."],
   ["Puis-je suivre les formations sur mon téléphone ?", "Oui, l'académie est pensée mobile d'abord : Android, iPhone, tablette et ordinateur, même avec une connexion limitée."],
   ["Comment contacter l'équipe pédagogique ?", "Directement dans la discussion de chacune de vos salles, dans le chat communautaire, ou via l'assistant IA intégré."],
@@ -52,30 +53,10 @@ const ETAPES = [
 
 function HeroArt() {
   return (
-    <svg className="art" viewBox="0 0 520 420" role="img"
-      aria-label="Livres bleu nuit HICFND ACADEMIA, chapeau de diplômé et lauriers dorés">
-      <ellipse cx="260" cy="382" rx="200" ry="24" fill="rgba(7,22,51,.16)" />
-      <g fill="#c9a227">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <path key={`l${i}`} transform={`translate(${96 - i * 4} ${330 - i * 42}) rotate(${-38 + i * 9})`}
-            d="M0 0c-34-4-54-24-60-58 30 4 52 22 60 58z" opacity={0.95 - i * 0.08} />
-        ))}
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <path key={`r${i}`} transform={`translate(${424 + i * 4} ${330 - i * 42}) scale(-1 1) rotate(${-38 + i * 9})`}
-            d="M0 0c-34-4-54-24-60-58 30 4 52 22 60 58z" opacity={0.95 - i * 0.08} />
-        ))}
-      </g>
-      <rect x="118" y="316" width="284" height="46" rx="8" fill="#0d2150" />
-      <rect x="118" y="316" width="284" height="12" rx="6" fill="#d9b64a" />
-      <rect x="140" y="272" width="240" height="44" rx="8" fill="#f5ecd7" stroke="#d9b64a" strokeWidth="2" />
-      <rect x="162" y="230" width="196" height="42" rx="8" fill="#16306e" />
-      <rect x="162" y="230" width="196" height="10" rx="5" fill="#d9b64a" />
-      <path d="M260 96 L404 152 L260 208 L116 152 Z" fill="#071633" />
-      <path d="M184 176 v52 c0 26 152 26 152 0 v-52 L260 204 Z" fill="#0d2150" />
-      <path d="M404 152 v72" stroke="#d9b64a" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="404" cy="238" r="11" fill="#d9b64a" />
-      <circle cx="260" cy="152" r="13" fill="#d9b64a" />
-    </svg>
+    // Illustration exacte du design approuvé ici : chapeau 3D navy sur
+    // livres HICFND ACADEMIA, couronne de lauriers dorés 3D.
+    <img className="art hero-art-img" src={HERO_ART}
+      alt="Chapeau de diplômé bleu nuit sur les livres HICFND ACADEMIA, couronne de lauriers dorés" />
   );
 }
 
@@ -110,7 +91,7 @@ export default async function Page() {
               </p>
               <div className="hero-cta">
                 <a className="btn btn-navy" href="/formations">Découvrir nos formations</a>
-                <a className="btn btn-white" href="/choisir">Choisir mes formations</a>
+                <a className="btn btn-white" href="/inscription">Rejoindre l&apos;académie</a>
               </div>
               <HeroAuthLine />
               <p className="hero-parcours">
@@ -150,7 +131,7 @@ export default async function Page() {
                 de l&apos;académie.</p>
               <div className="hero-cta">
                 <a className="btn btn-navy" href="/formations">Voir les formations</a>
-                <a className="btn btn-white" href="/choisir">Choisir mes formations</a>
+                <a className="btn btn-white" href="/inscription">Rejoindre l&apos;académie</a>
               </div>
             </div>
             <PresentationVideo />
@@ -242,7 +223,7 @@ export default async function Page() {
             <div className="steps">
               {ETAPES.map(([ic, t, d], i) => (
                 <div className="step" key={t}>
-                  <div className="num"><Icon name={ic} size={27} /><span className="n">{i + 1}</span></div>
+                  <div className="num"><Icon name={ic} size={26} /></div><span className="n">{i + 1}</span>
                   <b>{t}</b><p>{d}</p>
                 </div>
               ))}
@@ -282,23 +263,24 @@ export default async function Page() {
               </div>
             </div>
             <div className="faq-side" id="certificat">
-              <div className="side-card">
-                <h3>Vérifier un certificat</h3>
-                <p>Chaque certificat HICFND ACADEMIA porte un numéro de suivi
-                  unique, inscrit dans nos registres. Entrez-le pour vérifier
-                  son authenticité.</p>
+              <div className="side-card cert-navy">
+                <h3><Icon name="award" size={19} /> Vérifier un certificat</h3>
+                <p>Tapez le numéro du certificat inscrit sur le document (ou
+                  scannez son QR) : le site confirme immédiatement s&apos;il
+                  existe vraiment, avec le nom de l&apos;élève, la formation et la
+                  date de délivrance. Un numéro inconnu signifie que le
+                  certificat présenté n&apos;a pas été délivré par l&apos;académie.</p>
                 <CertVerify />
               </div>
               <div className="side-card">
-                <h3>Une autre question ?</h3>
-                <p>Après votre inscription, la discussion de vos salles et le
-                  chat communautaire vous mettent en relation directe avec
-                  l&apos;équipe pédagogique. L&apos;assistant de
-                  l&apos;académie, en bas à droite, vous répond aussi tout
-                  de suite.</p>
+                <h3><Icon name="chat" size={19} /> Une autre question ?</h3>
+                <p>Après votre inscription, l&apos;espace d&apos;assistance vous met
+                  en relation directe avec l&apos;équipe pédagogique. L&apos;assistant
+                  de l&apos;académie, en bas à droite, vous répond aussi tout de
+                  suite.</p>
               </div>
               <div className="side-card">
-                <h3>Cours en direct réguliers</h3>
+                <h3><Icon name="video" size={19} /> Cours en direct réguliers</h3>
                 <p>Les sessions Google Meet sont programmées par l&apos;équipe
                   de l&apos;académie et les formateurs ; les liens de
                   participation sont réservés aux étudiants autorisés.</p>

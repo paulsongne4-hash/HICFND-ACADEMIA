@@ -18,11 +18,10 @@ export function CertVerify() {
     }
   }
   return (
-    <div className="cert-box">
-      <label htmlFor="cert-numero">Numéro du certificat</label>
-      <div className="otp-row">
-        <input id="cert-numero" value={numero} onChange={(e) => setNumero(e.target.value)}
-          placeholder="Ex. HICFND-2026-XXXXX" autoComplete="off" />
+    <div className="cert-form">
+      <div className="cert-row">
+        <input id="cert-numero" aria-label="Numéro du certificat" value={numero} onChange={(e) => setNumero(e.target.value)}
+          placeholder="HICFND-2026-XXXXXXXX" autoComplete="off" />
         <button type="button" className="btn btn-gold" onClick={verifier}>Vérifier</button>
       </div>
       {msg && <p className="auth-msg">{msg}</p>}

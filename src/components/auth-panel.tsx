@@ -336,52 +336,60 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
           <label>Nom complet</label>
           <input autoComplete="name" placeholder="Votre nom et prénom"
             value={nom} onChange={(e) => setNom(e.target.value)} />
-          <label>Adresse e-mail</label>
-          <input type="email" autoComplete="email" placeholder="vous@exemple.com"
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <label>Téléphone (WhatsApp) — optionnel</label>
-          <input type="tel" autoComplete="tel" placeholder="+228 90 00 00 00"
+          <label>Téléphone WhatsApp (optionnel)</label>
+          <input type="tel" autoComplete="tel" placeholder="+228"
             value={telephone} onChange={(e) => setTelephone(e.target.value)} />
-          <div className="form-grid">
-            <div>
-              <label>Pays</label>
-              <input autoComplete="country-name" value={pays}
-                onChange={(e) => setPays(e.target.value)} />
-            </div>
-            <div>
-              <label>Ville — optionnel</label>
-              <input autoComplete="address-level2" placeholder="Lomé"
-                value={ville} onChange={(e) => setVille(e.target.value)} />
-            </div>
-          </div>
-          <PasswordField label="Mot de passe (8 caractères minimum)" value={password}
-            onChange={setPassword} autoComplete="new-password" placeholder="Votre mot de passe personnel" />
+          <label>Ville (optionnel)</label>
+          <input autoComplete="address-level2" placeholder=""
+            value={ville} onChange={(e) => setVille(e.target.value)} />
+          <label>Pays (optionnel)</label>
+          <input autoComplete="country-name" value={pays}
+            onChange={(e) => setPays(e.target.value)} />
+          <label>Adresse e-mail (votre identifiant de connexion)</label>
+          <input type="email" autoComplete="email" placeholder=""
+            value={email} onChange={(e) => setEmail(e.target.value)} />
+          <PasswordField label="Mot de passe" value={password}
+            onChange={setPassword} autoComplete="new-password" placeholder="" />
+          <p className="note">Touchez l&apos;œil pour vérifier votre saisie avant de valider.</p>
           <PasswordField label="Confirmer le mot de passe" value={password2}
-            onChange={setPassword2} autoComplete="new-password" placeholder="Répétez le mot de passe" />
-          <label>Photo de profil (optionnel, JPG/PNG/WebP, 2 Mo max)</label>
-          <div className="photo-row">
-            {photoUrl
-              ? <img className="photo-preview" src={photoUrl} alt="Aperçu de votre photo de profil" />
-              : <span className="photo-empty" aria-hidden="true">Photo</span>}
-            <label className="photo-btn">
-              {photo ? "Changer la photo" : "Choisir une photo"}
-              <input type="file" accept="image/jpeg,image/png,image/webp" hidden
-                onChange={(e) => choisirPhoto(e.target.files?.[0] ?? null)} />
-            </label>
-            {photo && <span className="photo-name">{photo.name}</span>}
+            onChange={setPassword2} autoComplete="new-password" placeholder="" />
+          <div className="photo-card">
+            <div className="photo-row">
+              {photoUrl
+                ? <img className="photo-preview" src={photoUrl} alt="Aperçu de votre photo de profil" />
+                : <span className="photo-initial" aria-hidden="true">H</span>}
+              <div>
+                <b>Photo de profil (optionnel)</b>
+                <p className="note">JPEG, PNG, WebP ou GIF, 2 Mo maximum. Elle
+                  s&apos;affichera dans votre espace membre et dans le chat, et
+                  vous pourrez la changer à tout moment dans votre profil.</p>
+                <label className="photo-btn">
+                  {photo ? "Changer la photo" : "Ajouter une photo"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                    onChange={(e) => choisirPhoto(e.target.files?.[0] ?? null)} />
+                </label>
+                {photo && <span className="photo-name">{photo.name}</span>}
+              </div>
+            </div>
           </div>
           <label className="check-row">
             <input type="checkbox" checked={conditions}
               onChange={(e) => setConditions(e.target.checked)} />
-            <span>J&apos;accepte les conditions de HICFND ACADEMIA et je confirme
-              l&apos;exactitude de mes informations.</span>
+            <span>J&apos;accepte les conditions d&apos;utilisation et la
+              politique de confidentialité : je crée d&apos;abord mon compte
+              membre et j&apos;arrive directement sur mon profil, puis je
+              choisis mes formations quand je le souhaite. Chaque formation
+              achetée ouvre uniquement sa salle correspondante, et le chat
+              communautaire s&apos;ouvre dès ma première formation payée, mon
+              pack ou mon inscription directe incluse.</span>
           </label>
+          <p className="auth-legal-links">
+            <a href="/conditions">Conditions d&apos;utilisation</a> · <a href="/confidentialite">Politique de confidentialité</a>
+          </p>
           <button className="btn btn-navy" type="submit" disabled={busy}>
-            {busy ? "Inscription en cours…" : "Créer mon compte"}
+            {busy ? "Inscription en cours…" : "Créer mon compte membre →"}
           </button>
-          <p className="note">Après l&apos;inscription, un code de vérification vous
-            sera envoyé par e-mail pour activer votre compte, puis vous choisirez
-            vos formations.</p>
+          <p className="note auth-switch">Déjà membre ? <a href="/connexion"><b>Se connecter</b></a></p>
         </form>
       ) : (
         <form onSubmit={connecter}>
