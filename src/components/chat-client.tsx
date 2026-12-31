@@ -19,7 +19,7 @@ type Message = { id: string; auteur: string; texte: string; created_at: string }
 export function ChatClient() {
   const moi = useMe();
   const [connecte, setConnecte] = useState<boolean | null>(null);
-  const [sansAcces, setSansAcces] = useState(false);
+  const [banni, setBanni] = useState(false);
   const [salon, setSalon] = useState<string>("general");
   const [messages, setMessages] = useState<Message[]>([]);
   const [texte, setTexte] = useState("");
@@ -31,7 +31,7 @@ export function ChatClient() {
       const r = await fetch(`/api/chat?salon=${s}`, { cache: "no-store" });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401) { setConnecte(false); return; }
-      if (r.status === 403 && d.sansAcces) { setConnecte(true); setSansAcces(true); setMsg(d.error); return; }
+      if (r.status === 403 && d.banni) { setConnecte(true); setBanni(true); setMsg(d.error); return; }
       setConnecte(true);
       if (!r.ok) { setMsg(d.error || "Chat momentanément indisponible."); setMessages([]); return; }
       setMsg("");
@@ -86,21 +86,21 @@ export function ChatClient() {
       <div className="chat-main">
         <h3># {CHANNELS.find(([s]) => s === salon)?.[1] ?? salon}</h3>
         <p className="note" style={{ margin: 0 }}>
-          Discussion de la communauté HICFND ACADEMIA
+          Chat universel HICFND ACADEMIA — ouvert à tout élève inscrit et connecté
         </p>
-        {sansAcces ? (
+        {banni ? (
           <div className="chat-lock">
             <div className="ic"><Icon name="chat" size={30} /></div>
-            <p>Le chat communautaire est réservé aux membres ayant au moins
-              une formation. Choisissez une formation ou un pack pour
-              rejoindre la communauté.</p>
-            <p><a className="btn btn-navy" href="/choisir">Choisir une formation</a></p>
+            <p>Votre compte est suspendu : l&apos;accès au chat universel
+              vous est refusé. Contactez l&apos;administration de
+              l&apos;académie.</p>
           </div>
         ) : connecte === false ? (
           <div className="chat-lock">
             <div className="ic"><Icon name="chat" size={30} /></div>
-            <p>Connectez-vous pour rejoindre la discussion avec
-              l&apos;administration et les membres de l&apos;académie.</p>
+            <p>Le chat universel est ouvert à tout élève inscrit.
+              Connectez-vous pour rejoindre la discussion avec
+              l&apos;administration et les élèves de l&apos;académie.</p>
             <p><a className="btn btn-navy" href="/connexion">Se connecter</a></p>
             <p>Pas encore membre ? <a href="/inscription"><b>Rejoindre l&apos;académie</b></a></p>
           </div>

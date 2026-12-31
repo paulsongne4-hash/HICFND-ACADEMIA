@@ -6,8 +6,12 @@ import { Icon } from "@/components/ui";
 import { useMe, deconnexion, type Moi } from "@/components/me-client";
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
-const VUES = ["tableau-de-bord", "mes-formations", "progression", "sessions",
-  "certificats", "paiements", "notifications", "parametres"] as const;
+// Onglets exacts : tableau de bord, mes formations, salles, chat
+// universel (/chat), séances live, certificats, paramètres.
+// Progression, paiements et notifications ne sont plus des onglets :
+// ils restent accessibles depuis le tableau de bord (vues conservées).
+const VUES = ["tableau-de-bord", "mes-formations", "salles", "seances-live",
+  "certificats", "parametres", "progression", "paiements", "notifications"] as const;
 type Vue = (typeof VUES)[number];
 
 // Espace étudiant complet (charte) : sidebar navy, vues internes sans
@@ -17,7 +21,9 @@ export function MonEspaceClient() {
   const [vue, setVue] = useState<Vue>("tableau-de-bord");
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get("vue");
-    if (v && (VUES as readonly string[]).includes(v)) setVue(v as Vue);
+    // Ancien lien ?vue=sessions : même vue, nouveau libellé Séances live.
+    if (v === "sessions") setVue("seances-live");
+    else if (v && (VUES as readonly string[]).includes(v)) setVue(v as Vue);
   }, []);
   const naviguer = (id: string) => {
     if (!(VUES as readonly string[]).includes(id)) return;
@@ -50,14 +56,52 @@ export function MonEspaceClient() {
     <AppShell variant="member" active={vue} onNavigate={naviguer}>
       {vue === "tableau-de-bord" && <Dashboard moi={moi} naviguer={naviguer} />}
       {vue === "mes-formations" && <MesFormations moi={moi} />}
+      {vue === "salles" && <Salles moi={moi} />}
       {vue === "progression" && <Progression moi={moi} />}
-      {vue === "sessions" && <Sessions />}
+      {vue === "seances-live" && <SeancesLive moi={moi} />}
       {vue === "certificats" && <Certificats moi={moi} />}
       {vue === "paiements" && <Paiements moi={moi} />}
       {vue === "notifications" && <Notifications moi={moi} />}
       {vue === "parametres" && <Parametres moi={moi} />}
     </AppShell>
   );
+}
+
+
+type SeanceLive = { id: string; titre: string; debut: string; duree_min: number;
+  statut: string; slug?: string; formation?: string };
+function useSeancesLive() {
+  const [seances, setSeances] = useState<SeanceLive[] | null>(null);
+  const [indispo, setIndispo] = useState(false);
+  useEffect(() => {
+    let stop = false;
+    const charger = async () => {
+      try {
+        const r = await fetch("/api/live?toutes=1", { cache: "no-store" });
+        const d = await r.json().catch(() => ({}));
+        if (stop) return;
+        if (!r.ok) { setIndispo(true); setSeances([]); return; }
+        setIndispo(false); setSeances(d.seances ?? []);
+      } catch { if (!stop) { setIndispo(true); setSeances([]); } }
+    };
+    charger();
+    const t = setInterval(charger, 30000);
+    return () => { stop = true; clearInterval(t); };
+  }, []);
+  return { seances, indispo };
+}
+function BandeauLive() {
+  const { seances } = useSeancesLive();
+  const directs = (seances ?? []).filter((x) => x.statut === "en_direct");
+  if (!directs.length) return null;
+  return (<>
+    {directs.map((x) => (
+      <section key={x.id} className="owner-band" role="alert">
+        <div><h2>🔴 EN DIRECT — {x.titre}</h2>
+          <p>{x.formation ? `${x.formation} · ` : ""}Le live se déroule dans la salle, directement dans le site.</p></div>
+        <a className="btn btn-gold" href={`/salles/${x.slug}`}>Rejoindre le live maintenant</a>
+      </section>))}
+  </>);
 }
 
 function Dashboard({ moi, naviguer }: { moi: Moi; naviguer: (id: string) => void }) {
@@ -69,6 +113,7 @@ function Dashboard({ moi, naviguer }: { moi: Moi; naviguer: (id: string) => void
     <>
       <AppTitle title={`Bienvenue${prenom ? `, ${prenom}` : ""}`}
         body="Votre espace personnel : vos salles, votre progression, vos prochains directs et la vie de l'académie." />
+      <BandeauLive />
       {moi.estAdmin ? (
         <section className="owner-band">
           <div>
@@ -139,14 +184,32 @@ function Dashboard({ moi, naviguer }: { moi: Moi; naviguer: (id: string) => void
               formations pour ouvrir vos salles.</p>
           )}
           <p><a className="btn btn-white btn-sm" href="/chat">
-            <Icon name="chat" size={16} /> Ouvrir le chat de l&apos;académie</a></p>
+            <Icon name="chat" size={16} /> Ouvrir le chat universel</a></p>
         </section>
 
         <section className="panel">
-          <h2><Icon name="video" size={20} /> Prochaines sessions en direct</h2>
-          <p className="note">Aucune session programmée pour vos formations pour
-            le moment. Les sessions Google Meet sont annoncées dans vos salles
-            et les liens sont réservés aux membres autorisés.</p>
+          <h2><Icon name="video" size={20} /> Séances live</h2>
+          <p className="note">Aucune séance live programmée pour vos formations
+            pour le moment. Les séances live se déroulent directement dans le
+            site, dans la salle de votre formation, et sont réservées aux
+            membres autorisés.</p>
+          <p><button type="button" className="btn btn-white btn-sm"
+            onClick={() => naviguer("seances-live")}>
+            <Icon name="video" size={16} /> Voir les séances live</button></p>
+        </section>
+
+        <section className="panel">
+          <h2><Icon name="target" size={20} /> Mon suivi</h2>
+          <p className="note">Votre progression, vos paiements et vos
+            notifications, toujours accessibles depuis votre tableau de bord.</p>
+          <p className="dash-quick">
+            <button type="button" className="btn btn-white btn-sm"
+              onClick={() => naviguer("progression")}>Ma progression</button>
+            <button type="button" className="btn btn-white btn-sm"
+              onClick={() => naviguer("paiements")}>Paiements</button>
+            <button type="button" className="btn btn-white btn-sm"
+              onClick={() => naviguer("notifications")}>Notifications</button>
+          </p>
         </section>
 
         <section className="panel">
@@ -245,19 +308,90 @@ function Progression({ moi }: { moi: Moi }) {
   );
 }
 
-function Sessions() {
+function SeancesLive({ moi }: { moi: Moi }) {
+  const formations = moi.formations ?? [];
+  const { seances, indispo } = useSeancesLive();
   return (
     <>
-      <AppTitle title="Sessions en direct"
-        body="Les cours en direct de vos formations, principalement sur Google Meet." />
+      <AppTitle title="Séances live"
+        body="Les séances live de vos formations, directement dans le site : elles se déroulent dans la salle de votre formation, sans application externe." />
       <section className="panel">
+        {seances && seances.length > 0 && (
+          <div className="mini-courses">
+            {seances.map((x) => (
+              <a key={x.id} className="mini-course" href={`/salles/${x.slug}`}>
+                <span className="mini-course-body">
+                  <b>{x.statut === "en_direct" ? "🔴 EN DIRECT — " : ""}{x.titre}</b>
+                  <small>{x.formation ?? ""} · {new Date(x.debut).toLocaleString("fr-FR", { timeZone: "Africa/Lome" })} · {x.duree_min} min{x.statut === "en_direct" ? " · Rejoindre le live maintenant" : ""}</small>
+                </span>
+              </a>))}
+          </div>)}
+        {indispo && <p className="note">Les séances live sont en cours d&apos;activation côté base de données.</p>}
+        {seances !== null && seances.length === 0 && (
         <div className="empty">
-          <b>Aucune session programmée pour le moment</b>
-          <p>Les sessions sont annoncées dans vos salles et les liens de
-            participation sont réservés aux étudiants autorisés.</p>
-          <p><a className="btn btn-navy" href="/mon-espace?vue=mes-formations">Voir mes salles</a></p>
-        </div>
+          <b>Aucune séance live programmée pour le moment</b>
+          <p>Les séances live sont annoncées dans vos salles et s&apos;y
+            déroulent directement, dans le site. L&apos;accès est réservé aux
+            étudiants autorisés de la formation.</p>
+          <p><a className="btn btn-navy" href="/mon-espace?vue=salles">Voir mes salles</a></p>
+        </div>)}
+        {formations.length > 0 && (
+          <div className="mini-courses">
+            {formations.map((f) => (
+              <a key={f.slug} className="mini-course" href={`/salles/${f.slug}`}>
+                <CourseVisual slug={f.slug} titre={f.titre} />
+                <span className="mini-course-body">
+                  <b>{f.titre}</b>
+                  <small>Séances live dans cette salle</small>
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
       </section>
+    </>
+  );
+}
+
+function Salles({ moi }: { moi: Moi }) {
+  const formations = moi.formations ?? [];
+  return (
+    <>
+      <AppTitle title="Salles"
+        body={moi.estAdmin
+          ? "Toutes les salles de l'académie vous sont accessibles : entrez dans une salle pour y publier les cours, annoncer les séances live et discuter avec les étudiants."
+          : "Les salles de vos formations accessibles : cours, ressources, séances live dans le site et discussion directe avec l'équipe de l'académie."} />
+      {formations.length === 0 ? (
+        <div className="empty">
+          <b>Aucune salle ouverte pour le moment</b>
+          <p>Choisissez une formation ou un pack : sa salle s&apos;ouvrira ici
+            après confirmation de votre paiement.</p>
+          <p><a className="btn btn-gold" href="/choisir">Choisir mes formations</a></p>
+        </div>
+      ) : (
+        <div className="grid courses-grid">
+          {formations.map((f) => (
+            <article key={f.slug} className="card course">
+              <a className="cover" href={`/salles/${f.slug}`}
+                aria-label={`Entrer dans la salle ${f.titre}`}>
+                <CourseVisual slug={f.slug} titre={f.titre} />
+              </a>
+              <div className="body">
+                <div className="course-head">
+                  <h3>{f.titre}</h3>
+                  <span className="chip">{moi.estAdmin ? "Salle à gérer" : "Salle ouverte"}</span>
+                </div>
+                <p className="course-meta">
+                  {f.lecons ? `${f.modules ?? 0} modules · ${f.lecons} leçons publiées` : "Leçons à venir"}
+                </p>
+                <a className="btn btn-navy course-cta" href={`/salles/${f.slug}`}>
+                  Entrer dans la salle
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </>
   );
 }
@@ -266,7 +400,7 @@ function Certificats({ moi }: { moi: Moi }) {
   const certs = moi.certificats ?? [];
   return (
     <>
-      <AppTitle title="Mes certificats"
+      <AppTitle title="Certificats"
         body="Chaque certificat porte un numéro unique, vérifiable publiquement." />
       <section className="panel">
         {certs.length ? (
@@ -387,7 +521,7 @@ function Parametres({ moi }: { moi: Moi }) {
         </dl>
         <p className="note">Pour modifier vos informations, écrivez à
           l&apos;équipe pédagogique depuis la discussion de vos salles ou le
-          chat de l&apos;académie.</p>
+          chat universel.</p>
         <p className="params-links">
           <a href="/conditions"><b>Conditions générales d&apos;utilisation et de vente</b></a>
           {" · "}

@@ -8,16 +8,16 @@ import { useMe, deconnexion } from "@/components/me-client";
 // header/footer marketing. Espace étudiant, chat, salles et gestion.
 export type NavItem = { id: string; label: string; icon: string; href?: string };
 
+// Onglets membre exacts de la version approuvée (progression,
+// paiements et notifications restent accessibles depuis le tableau
+// de bord). Le propriétaire voit en plus « Gestion propriétaire ».
 export const MEMBER_NAV: NavItem[] = [
   { id: "tableau-de-bord", label: "Tableau de bord", icon: "laptop", href: "/mon-espace" },
   { id: "mes-formations", label: "Mes formations", icon: "grad", href: "/mon-espace?vue=mes-formations" },
-  { id: "progression", label: "Ma progression", icon: "target", href: "/mon-espace?vue=progression" },
-  { id: "sessions", label: "Sessions en direct", icon: "video", href: "/mon-espace?vue=sessions" },
-  { id: "chat", label: "Chat communautaire", icon: "chat", href: "/chat" },
-  { id: "certificats", label: "Mes certificats", icon: "award", href: "/mon-espace?vue=certificats" },
-  { id: "paiements", label: "Paiements", icon: "cart", href: "/mon-espace?vue=paiements" },
-  { id: "notifications", label: "Notifications", icon: "spark", href: "/mon-espace?vue=notifications" },
-  { id: "choisir", label: "Choisir mes formations", icon: "layers", href: "/choisir" },
+  { id: "salles", label: "Salles", icon: "book", href: "/mon-espace?vue=salles" },
+  { id: "chat", label: "Chat universel", icon: "chat", href: "/chat" },
+  { id: "seances-live", label: "Séances live", icon: "video", href: "/mon-espace?vue=seances-live" },
+  { id: "certificats", label: "Certificats", icon: "award", href: "/mon-espace?vue=certificats" },
   { id: "parametres", label: "Paramètres", icon: "tools", href: "/mon-espace?vue=parametres" },
 ];
 
@@ -78,7 +78,7 @@ export function AppShell({
           })}
           {variant === "member" && moi?.estAdmin ? (
             <a className="app-nav-link" href="/gestion">
-              <Icon name="shield" size={18} /><span>Gestion de l&apos;académie</span>
+              <Icon name="shield" size={18} /><span>Gestion propriétaire</span>
             </a>
           ) : null}
           {variant === "admin" ? (
@@ -87,7 +87,7 @@ export function AppShell({
                 <Icon name="grad" size={18} /><span>Mon espace étudiant</span>
               </a>
               <a className="app-nav-link" href="/chat">
-                <Icon name="chat" size={18} /><span>Chat communautaire</span>
+                <Icon name="chat" size={18} /><span>Chat universel</span>
               </a>
             </>
           ) : null}

@@ -5,6 +5,7 @@ import { sessionCookie } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { supabaseSession } from "@/lib/supabase-ssr";
 import { FORMATIONS } from "@/lib/config";
+import RoomOwnerPanel from "@/components/room-owner-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function Page({
   if (!profileId && s?.kind === "code") profileId = s.pid;
 
   let titre = FORMATIONS.find((f) => f.slug === slug)?.titre ?? slug;
+  let courseId: string | null = null;
   let autorise = admin;
   let modules: { id: string; titre: string; epingle: boolean }[] = [];
   let lessons: { id: string; module_id: string; titre: string; contenu: string | null; epingle: boolean }[] = [];
@@ -44,6 +46,7 @@ export default async function Page({
       .maybeSingle();
     if (course) {
       titre = course.titre as string;
+      courseId = course.id as string;
       if (!autorise && profileId) {
         const { data: profil } = await db
           .from("profiles")
@@ -89,7 +92,7 @@ export default async function Page({
   }
 
   return (
-    <AppShell variant="member" active="mes-formations">
+    <AppShell variant="member" active="salles">
       <AppTitle
         title={`Salle ${titre}`}
         body="Cours, ressources, annonces épinglées et discussion directe avec l'administration."
@@ -125,6 +128,13 @@ export default async function Page({
                 </p>
               </section>
             )}
+            <RoomOwnerPanel
+              slug={slug}
+              titre={titre}
+              admin={admin}
+              autorise={autorise}
+              courseId={courseId}
+            />
             {modules.length === 0 ? (
               <section className="panel">
                 <h2>Bienvenue dans votre salle</h2>

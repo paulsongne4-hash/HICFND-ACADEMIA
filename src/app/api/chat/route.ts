@@ -6,10 +6,24 @@ import { supabaseSession } from "@/lib/supabase-ssr";
 
 export const dynamic = "force-dynamic";
 
-// Chat des membres : session requise (compte, code d'accès ou propriétaire).
-// Messages stockés dans la table `messages` (migration 0002). Si la table
-// n'est pas encore appliquée en base, réponse honnête 501, aucun faux envoi.
-async function membre(): Promise<{ id: string | null; nom: string } | "sans-acces" | null> {
+// Chat universel : ouvert à tout élève inscrit et connecté (compte,
+// code d'accès ou propriétaire), sans condition de formation payée.
+// Session requise ; un compte banni est refusé. Messages stockés dans
+// la table `messages` (migration 0002). Si la table n'est pas encore
+// appliquée en base, réponse honnête 501, aucun faux envoi.
+type Membre = { id: string | null; nom: string };
+
+async function estBanni(profileId: string): Promise<boolean> {
+  try {
+    const { data: p } = await supabaseAdmin()
+      .from("profiles").select("statut").eq("id", profileId).maybeSingle();
+    return p?.statut === "banni";
+  } catch {
+    return false;
+  }
+}
+
+async function membre(): Promise<Membre | "banni" | null> {
   const admin = await estAdmin();
   if (admin) {
     const sb0 = await supabaseSession();
@@ -20,11 +34,12 @@ async function membre(): Promise<{ id: string | null; nom: string } | "sans-acce
   if (sb) {
     const { data } = await sb.auth.getUser();
     if (data.user) {
+      if (await estBanni(data.user.id)) return "banni";
       const nom =
         (data.user.user_metadata?.nom_complet as string) ||
         data.user.email ||
         "Membre";
-      return (await aAccesPaye(data.user.id)) ? { id: data.user.id, nom } : "sans-acces";
+      return { id: data.user.id, nom };
     }
   }
   const s = await sessionCookie();
@@ -36,8 +51,8 @@ async function membre(): Promise<{ id: string | null; nom: string } | "sans-acce
         .select("nom,statut")
         .eq("id", s.pid)
         .maybeSingle();
-      if (p?.statut === "banni") return null;
-      return (await aAccesPaye(s.pid)) ? { id: s.pid, nom: p?.nom || "Membre" } : "sans-acces";
+      if (p?.statut === "banni") return "banni";
+      return { id: s.pid, nom: p?.nom || "Membre" };
     } catch {
       return { id: s.pid, nom: "Membre" };
     }
@@ -45,34 +60,16 @@ async function membre(): Promise<{ id: string | null; nom: string } | "sans-acce
   return null;
 }
 
-// Chat communautaire : minimum une formation payée ou incluse
-// (inscription directe), un pack, ou le statut VIP. Admin : tout.
-async function aAccesPaye(profileId: string): Promise<boolean> {
-  try {
-    const db = supabaseAdmin();
-    const { data: p } = await db.from("profiles")
-      .select("vip,statut").eq("id", profileId).maybeSingle();
-    if (!p || p.statut === "banni") return false;
-    if (p.vip) return true;
-    const { data: enr } = await db.from("enrollments")
-      .select("course_id").eq("profile_id", profileId)
-      .eq("statut", "actif").limit(1);
-    return !!enr?.length;
-  } catch {
-    return false;
-  }
-}
-
-const MSG_SANS_ACCES =
-  "Le chat communautaire est réservé aux membres ayant au moins une formation : choisissez une formation ou un pack pour rejoindre la communauté.";
+const MSG_BANNI =
+  "Votre compte est suspendu : l'accès au chat universel vous est refusé. Contactez l'administration de l'académie.";
 
 const salonValide = (v: unknown) =>
   typeof v === "string" && /^[a-z0-9-]{2,40}$/.test(v) ? v : "general";
 
 export async function GET(req: Request) {
   const m = await membre();
-  if (!m) return NextResponse.json({ error: "Connectez-vous pour accéder au chat." }, { status: 401 });
-  if (m === "sans-acces") return NextResponse.json({ error: MSG_SANS_ACCES, sansAcces: true }, { status: 403 });
+  if (!m) return NextResponse.json({ error: "Connectez-vous pour accéder au chat universel." }, { status: 401 });
+  if (m === "banni") return NextResponse.json({ error: MSG_BANNI, banni: true }, { status: 403 });
   const salon = salonValide(new URL(req.url).searchParams.get("salon"));
   try {
     const { data, error } = await supabaseAdmin()
@@ -93,8 +90,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const m = await membre();
-  if (!m) return NextResponse.json({ error: "Connectez-vous pour écrire dans le chat." }, { status: 401 });
-  if (m === "sans-acces") return NextResponse.json({ error: MSG_SANS_ACCES, sansAcces: true }, { status: 403 });
+  if (!m) return NextResponse.json({ error: "Connectez-vous pour écrire dans le chat universel." }, { status: 401 });
+  if (m === "banni") return NextResponse.json({ error: MSG_BANNI, banni: true }, { status: 403 });
   const body = await req.json().catch(() => null);
   const texte = typeof body?.texte === "string" ? body.texte.trim() : "";
   if (!texte || texte.length > 2000) {

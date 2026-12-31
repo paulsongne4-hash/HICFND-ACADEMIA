@@ -17,10 +17,10 @@ const FAQ = [
   ["Comment payer ma formation ?", "Paiement sécurisé SasPay (mobile money Mixx, Moov Money, Togocel Money et carte bancaire). Tout le monde peut payer, même sans être déjà membre : votre compte est créé ou relié automatiquement, et vos salles s'ouvrent après confirmation du paiement."],
   ["Comment accéder à mes cours ?", "Chaque formation achetée ouvre uniquement sa propre salle dans votre espace membre : cours, ressources, discussion directe avec l'administration et assistant IA."],
   ["Puis-je acheter plusieurs formations ?", "Oui. Composez votre parcours personnalisé à la carte, le total est calculé automatiquement, ou choisissez le Pack essentiel (60 000 FCFA) ou le Pack intégral VIP (150 000 FCFA, toutes les formations actuelles et futures)."],
-  ["Comment fonctionnent les cours en direct ?", "Oui, principalement sur Google Meet. Les sessions sont annoncées dans vos salles et les liens sont réservés aux membres autorisés."],
+  ["Comment fonctionnent les cours en direct ?", "Les séances live se déroulent directement dans le site, dans la salle de votre formation : aucun lien externe, aucune application à installer. Elles sont annoncées dans vos salles et réservées aux membres autorisés."],
   ["Comment obtenir mon certificat ?", "Terminez les leçons de votre formation puis réussissez l'examen de fin de formation (5 questions). Votre certificat porte un numéro unique, vérifiable publiquement ci-contre."],
   ["Puis-je suivre les formations sur mon téléphone ?", "Oui, l'académie est pensée mobile d'abord : Android, iPhone, tablette et ordinateur, même avec une connexion limitée."],
-  ["Comment contacter l'équipe pédagogique ?", "Directement dans la discussion de chacune de vos salles, dans le chat communautaire, ou via l'assistant IA intégré."],
+  ["Comment contacter l'équipe pédagogique ?", "Directement dans la discussion de chacune de vos salles, dans le chat universel, ou via l'assistant IA intégré."],
 ] as const;
 
 const BENEFITS = [
@@ -54,10 +54,10 @@ const ETAPES = [
 
 function HeroArt() {
   return (
-    // Illustration exacte du design approuvé ici : chapeau 3D navy sur
-    // livres HICFND ACADEMIA, couronne de lauriers dorés 3D.
+    // Illustration simple et nette, intégrée en carte arrondie sans
+    // mask : élèves, chapeau de diplômé et livre ouvert, bleu nuit et or.
     <img className="art hero-art-img" src={HERO_ART}
-      alt="Chapeau de diplômé bleu nuit sur les livres HICFND ACADEMIA, couronne de lauriers dorés" />
+      alt="Élèves de HICFND ACADEMIA, chapeau de diplômé doré et livre ouvert sur fond bleu nuit" />
   );
 }
 
@@ -174,7 +174,7 @@ export default async function Page() {
                   <li>Maîtrise de l&apos;IA</li>
                   <li>Accès aux salles essentielles</li>
                   <li>Ressources pédagogiques</li>
-                  <li>Accès au chat communautaire</li>
+                  <li>Accès au chat universel</li>
                   <li>Cours en direct sélectionnés</li>
                 </ul>
                 <a className="btn btn-white" href="/choisir">Choisir ce pack</a>
@@ -189,7 +189,7 @@ export default async function Page() {
                   <li>Toutes les formations à venir, gratuitement</li>
                   <li>Accès à toutes les salles</li>
                   <li>Ressources illimitées</li>
-                  <li>Accès au chat communautaire</li>
+                  <li>Accès au chat universel</li>
                   <li>Tous les cours en direct</li>
                   <li>Certificat de fin de formation</li>
                 </ul>
@@ -204,7 +204,7 @@ export default async function Page() {
                   <li>Accès aux salles sélectionnées</li>
                   <li>Ressources des formations choisies</li>
                   <li>Cours en direct concernés</li>
-                  <li>Chat complet dès le premier achat</li>
+                  <li>Chat universel dès votre inscription</li>
                 </ul>
                 <a className="btn btn-white" href="/choisir">Composer mon parcours</a>
               </article>
@@ -282,9 +282,10 @@ export default async function Page() {
               </div>
               <div className="side-card">
                 <h3><Icon name="video" size={19} /> Cours en direct réguliers</h3>
-                <p>Les sessions Google Meet sont programmées par l&apos;équipe
-                  de l&apos;académie et les formateurs ; les liens de
-                  participation sont réservés aux étudiants autorisés.</p>
+                <p>Les séances live sont programmées par l&apos;équipe
+                  de l&apos;académie et les formateurs, et se déroulent
+                  directement dans le site, dans la salle de votre
+                  formation. L&apos;accès est réservé aux étudiants autorisés.</p>
               </div>
             </div>
           </div>

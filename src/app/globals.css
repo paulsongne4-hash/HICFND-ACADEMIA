@@ -837,3 +837,19 @@ a.cover{display:block}
 @media(max-width:880px){.hero-title{font-size:clamp(30px,8.4vw,40px)}}
 /* Sidebar mobile : navigation en 2 colonnes comme l'artefact. */
 @media(max-width:1023px){.app-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== LOT A : hero approuvé sans dilution (ajouts en fin) ===== */
+/* Deux GROS boutons colorés pleine largeur : S'inscrire (or) /
+   Se connecter (bleu nuit) ; connecté : Mon espace / Gestion. */
+.hero-auth-big{display:flex;flex-direction:column;gap:12px;margin-top:18px;width:100%}
+.hero-auth-big .hero-auth-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:16px 28px;border-radius:12px;font-size:18px;font-weight:800;text-align:center;text-decoration:none;border:2px solid transparent;box-shadow:0 10px 22px rgba(7,22,51,.18);transition:transform .18s,box-shadow .18s}
+.hero-auth-big .hero-auth-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(7,22,51,.24)}
+.hero-auth-big .hero-auth-or{background:linear-gradient(135deg,#f6e3a1,#d9b64a 55%,#b8912a);color:#0a1f44;border-color:#b8912a}
+.hero-auth-big .hero-auth-navy{background:linear-gradient(160deg,#123468,#0a1f44);color:#fff;border-color:#0a1f44}
+.hero-auth-loading{min-height:132px}
+/* Image hero simple et nette : carte arrondie, aucun mask radial. */
+.hero-art-img{-webkit-mask-image:none;mask-image:none;border-radius:24px;border:1px solid rgba(184,145,42,.45);box-shadow:0 26px 44px rgba(7,22,51,.22);background:#0a1f44}
+/* Accès rapides du tableau de bord (progression/paiements/notifications). */
+.dash-quick{display:flex;flex-wrap:wrap;gap:10px}
+.dash-quick .btn{width:auto;margin-top:0}
+@media(max-width:560px){.hero-auth-big .hero-auth-btn{min-height:58px;font-size:17px}}
