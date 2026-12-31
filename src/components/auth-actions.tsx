@@ -6,13 +6,14 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 // bien visible ; petit « Mon espace » uniquement quand connecté.
 export function AuthActions() {
   const [connecte, setConnecte] = useState<boolean | null>(null);
+  const [vip, setVip] = useState(false);
   useEffect(() => {
     let vivant = true;
     const verifier = async () => {
       try {
         const r = await fetch("/api/me", { cache: "no-store" });
         const d = await r.json().catch(() => ({}));
-        if (vivant) setConnecte(!!d.connecte);
+        if (vivant) { setConnecte(!!d.connecte); setVip(!!d.vip); }
       } catch { if (vivant) setConnecte(false); }
     };
     verifier();
@@ -33,6 +34,7 @@ export function AuthActions() {
   if (connecte) {
     return (
       <div className="header-actions header-actions-discret">
+        {vip ? <span className="vip-badge">♛ VIP certifié</span> : null}
         <a className="login-link" href="/mon-espace">Mon espace</a>
         <button type="button" className="login-link btn-link" onClick={deconnexion}>
           Déconnexion

@@ -21,7 +21,7 @@ export default async function Page() {
           <p className="note">Pack essentiel 60 000 FCFA, Pack intégral 150 000 FCFA
             avec membre VIP certifié et formations futures gratuites, ou parcours
             personnalisé à la carte.</p>
-          <p><a className="btn btn-navy" href="/#formules" style={{ width: "auto" }}>Voir nos formules</a></p>
+          <p><a className="btn btn-navy" href="/#programmes" style={{ width: "auto" }}>Voir nos formules</a></p>
         </section>
       </main>
     </Shell>

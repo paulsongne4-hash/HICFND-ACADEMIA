@@ -33,3 +33,22 @@ export async function formationsPubliees(): Promise<FormationPublique[]> {
   }
   return FORMATIONS.map((f) => ({ ...f }));
 }
+
+// Compteurs réels de la bande communauté (jamais les chiffres de test de
+// l'artefact) : apprenants et certificats comptés en base, formations =
+// catalogue publié. Sessions en direct : aucune table dédiée pour le
+// moment, donc 0 honnête jusqu'à leur programmation réelle.
+export async function compteursReels(formations: number) {
+  let apprenants = 0;
+  let certificats = 0;
+  try {
+    const db = supabaseAdmin();
+    const [p, c] = await Promise.all([
+      db.from("profiles").select("id", { count: "exact", head: true }),
+      db.from("certificates").select("id", { count: "exact", head: true }),
+    ]);
+    if (!p.error && typeof p.count === "number") apprenants = p.count;
+    if (!c.error && typeof c.count === "number") certificats = c.count;
+  } catch { /* compteurs à 0 plutôt que chiffres inventés */ }
+  return { apprenants, formations, sessions: 0, certificats };
+}

@@ -63,9 +63,9 @@ export function Header() {
       <div className="header-in">
         <Brand />
         <nav className="main" aria-label="Navigation principale">
-          <a href="/">Accueil</a><a href="/formations">Formations</a>
-          <a href="/#apropos">À propos</a><a href="/#ressources">Ressources</a>
-          <a href="/#temoignages">Témoignages</a><a href="/#contact">Contact</a>
+          <a href="/#accueil">Accueil</a><a href="/formations">Formations</a>
+          <a href="/#programmes">Programmes</a><a href="/#academie">Académie</a>
+          <a href="/#fonctionnement">Comment ça marche</a><a href="/#contact">Contact</a>
         </nav>
         <AuthActions />
       </div>
@@ -80,39 +80,34 @@ export function Footer() {
         <div className="foot">
           <div className="foot-brand">
             <Brand />
-            <p>HICFND : {HICFND_SIGNIFICATION}. HICFND ACADEMIA accompagne
-              les apprenants vers la maîtrise des compétences du futur, et de
-              nouvelles formations seront intégrées au fur et à mesure que
-              l&apos;académie évolue.</p>
-            <p className="slogan">Apprendre • Évoluer • Construire son avenir</p>
+            <p><b>HICFND : {HICFND_SIGNIFICATION}.</b></p>
+            <p>Au fur et à mesure que l&apos;académie évolue, de nouvelles
+              formations seront intégrées à la plateforme. Une institution de
+              formation qui accompagne les apprenants vers la maîtrise des
+              compétences du futur.</p>
           </div>
-          <div><h4>Navigation</h4>
-            <a href="/">Accueil</a><a href="/formations">Formations</a>
-            <a href="/#formules">Programmes</a><a href="/#parcours">Comment ça marche</a>
-            <a href="/#academie">Notre académie</a></div>
-          <div><h4>Catégories</h4>
-            <a href="/formations">Marketing digital</a><a href="/formations">Maîtrise de l&apos;IA</a>
-            <a href="/formations">Création de vidéos IA</a><a href="/formations">E-commerce &amp; Import</a>
-            <a href="/formations">Réseaux sociaux</a></div>
+          <div><h4>Liens rapides</h4>
+            <a href="/#accueil">Accueil</a><a href="/formations">Formations</a>
+            <a href="/#programmes">Programmes</a><a href="/#academie">Académie</a>
+            <a href="/#fonctionnement">Comment ça marche</a>
+            <a href="/#contact">Contact</a></div>
+          <div><h4>Formations populaires</h4>
+            <a href="/formations">Marketing digital complet</a>
+            <a href="/formations">Maîtrise de l&apos;IA</a>
+            <a href="/formations">Vidéos IA</a>
+            <a href="/formations">Affiches IA</a>
+            <a href="/formations">Pinduoduo</a></div>
           <div><h4>Ressources</h4>
-            <a href="/#parcours">Comment ça marche</a><a href="/mon-espace">Mon espace</a>
-            <a href="/chat">Chat des membres</a><a href="/inscription">S&apos;inscrire</a>
-            <a href="/connexion">Se connecter</a></div>
-          <div><h4>Restez informé</h4>
-            <p>La newsletter arrive bientôt. En attendant, créez votre compte
-              pour être informé des nouvelles formations.</p>
-            <div className="newsletter">
-              <label className="sr-only" htmlFor="newsletter-email">Votre e-mail</label>
-              <input id="newsletter-email" type="email" placeholder="Votre e-mail"
-                disabled aria-describedby="newsletter-note" />
-              <button type="button" disabled aria-label="Newsletter bientôt disponible">→</button>
-            </div>
-            <p id="newsletter-note" className="newsletter-note">Bientôt disponible — aucun e-mail n&apos;est collecté pour le moment.</p>
-            <p>Lomé, Togo</p></div>
+            <a href="/#faq">FAQ</a><a href="/mon-espace">Centre d&apos;aide</a>
+            <a href="/conditions">Conditions d&apos;utilisation</a>
+            <a href="/confidentialite">Politique de confidentialité</a></div>
+          <div><h4>Contact</h4>
+            <p>L&apos;équipe pédagogique répond aux membres depuis la
+              discussion de leurs salles et le chat de l&apos;académie.</p>
+            <a className="btn btn-navy btn-sm" href="/inscription">Rejoindre l&apos;académie</a></div>
         </div>
-        <p className="copy">© HICFND ACADEMIA — Apprendre • Évoluer • Construire son avenir
-          {" · "}<a href="/confidentialite">Politique de confidentialité</a>
-          {" · "}<a href="/conditions">Conditions d&apos;utilisation</a></p>
+        <p className="copy">Apprendre · Évoluer · Construire son avenir<br />
+          © {new Date().getFullYear()} HICFND ACADEMIA — Tous droits réservés.</p>
       </div>
     </footer>
   );

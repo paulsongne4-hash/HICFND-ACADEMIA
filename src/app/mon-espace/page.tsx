@@ -5,7 +5,7 @@ const MENU = [
   ["laptop", "Tableau de bord", "/mon-espace"], ["book", "Mes formations", "/formations"],
   ["target", "Ma progression", "/mon-espace"], ["video", "Sessions en direct", "/chat"],
   ["chat", "Chat communautaire", "/chat"], ["award", "Vérifier un certificat", "/#certificat"],
-  ["cart", "Mes paiements", "/choisir"], ["spark", "Assistant IA", "/#ressources"],
+  ["cart", "Mes paiements", "/choisir"], ["spark", "Assistant IA", "/#faq"],
 ] as const;
 
 export default function Page() {
