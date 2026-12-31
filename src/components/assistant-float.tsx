@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LOGO_IA } from "@/lib/logos";
 import { reponseSociale, MESSAGE_HORS_BASE } from "@/lib/assistant-social";
+import { apiFetch } from "@/lib/app-api";
 
 function LogoIA({ size = 52 }: { size?: number }) {
   return (
@@ -29,6 +30,13 @@ const REPONSES: [RegExp, string][] = [
 
 export function AssistantFloat() {
   const [open, setOpen] = useState(false);
+  // Onglet « Chat IA » de la barre application : ouvre ce même
+  // assistant réel (aucun écran fictif).
+  useEffect(() => {
+    const ouvrir = () => setOpen(true);
+    window.addEventListener("hicfnd:assistant-ia", ouvrir);
+    return () => window.removeEventListener("hicfnd:assistant-ia", ouvrir);
+  }, []);
   const [msgs, setMsgs] = useState<{ de: string; texte: string }[]>([
     { de: "ia", texte: "Bonjour, je suis l'assistant IA de HICFND ACADEMIA. Posez-moi vos questions sur les formations, les packs, l'inscription, les certificats, ou vos cours : je réponds à partir de la base de connaissances officielle de HICFND." },
   ]);
@@ -45,7 +53,7 @@ export function AssistantFloat() {
     }
     // Base de connaissances officielle + contenus publiés (serveur).
     try {
-      const r = await fetch("/api/assistant", {
+      const r = await apiFetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),

@@ -4,6 +4,7 @@ import { hacherCode } from "@/lib/auth-admin";
 import { ouvrirSelection, type Selection } from "@/lib/inscriptions";
 import { cookieSession, creerJeton } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { origineApp } from "@/lib/supabase-ssr";
 
 // Accès par code d'accès SEUL (personne déjà inscrite par l'administration).
 // Format exact, identique génération et vérification :
@@ -64,7 +65,12 @@ export async function POST(req: Request) {
   await db.from("audit_logs").insert({
     action: "connexion_code_acces", detail: `profil ${profileId}`,
   }).then(() => undefined, () => undefined);
-  const res = NextResponse.json({ ok: true, redirect: "/mon-espace" });
-  res.cookies.set(cookieSession(creerJeton("code", profileId, 24 * 30), 24 * 30));
+  const jeton = creerJeton("code", profileId, 24 * 30);
+  const res = NextResponse.json({
+    ok: true, redirect: "/mon-espace",
+    // App embarquee uniquement : le jeton voyage ensuite en en-tete.
+    ...(origineApp(req) ? { jeton } : {}),
+  });
+  res.cookies.set(cookieSession(jeton, 24 * 30));
   return res;
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import InstallApp from "@/components/install-app";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 import { Cinzel, Manrope } from "next/font/google";
 
 // Typographie premium des maquettes : Cinzel (capitales classiques,
@@ -30,6 +31,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="fr" className={`${cinzel.variable} ${manrope.variable}`}>
       <body>
         {children}
+        {/* Barre du bas 6 onglets : mode application uniquement
+            (standalone/TWA/Capacitor), jamais sur le site web. */}
+        <AppBottomNav />
         <InstallApp />
       </body>
     </html>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { estProprietaire } from "./auth-admin";
 import { sessionCookie } from "./session";
 import { supabaseAdmin } from "./supabase-server";
-import { supabaseSession } from "./supabase-ssr";
+import { supabaseSession, utilisateurBearer } from "./supabase-ssr";
 
 // Administration = propriétaire unique. Deux voies vérifiées côté serveur :
 // 1) session Supabase du compte ADMIN_EMAIL avec e-mail vérifié ;
@@ -11,10 +11,10 @@ import { supabaseSession } from "./supabase-ssr";
 export async function estAdmin(): Promise<boolean> {
   const s = await sessionCookie();
   if (s?.kind === "admin") return true;
-  const sb = await supabaseSession();
-  if (!sb) return false;
-  const { data } = await sb.auth.getUser();
-  const u = data.user;
+  const bearer = await utilisateurBearer();
+  const sb = bearer ? null : await supabaseSession();
+  if (!bearer && !sb) return false;
+  const u = bearer ?? (await sb!.auth.getUser()).data.user;
   if (!u || !estProprietaire(u.email)) return false;
   // Propriétaire reconnu par toutes les voies de connexion :
   // e-mail+mot de passe (e-mail confirmé), Google (identité Google

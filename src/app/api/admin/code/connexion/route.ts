@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifierCode } from "@/lib/auth-admin";
 import { cookieSession, creerJeton } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { origineApp } from "@/lib/supabase-ssr";
 
 // Entrée discrète « Code administrateur » : vérification serveur du hash,
 // blocage après 5 échecs (15 min), session admin 2 h en cookie httpOnly.
@@ -43,7 +44,11 @@ export async function POST(req: Request) {
   await db.from("audit_logs").insert({
     action: "connexion_code_admin", detail: "session 2 h",
   }).then(() => undefined, () => undefined);
-  const res = NextResponse.json({ ok: true, redirect: "/gestion" });
-  res.cookies.set(cookieSession(creerJeton("admin", "proprietaire", 2), 2));
+  const jeton = creerJeton("admin", "proprietaire", 2);
+  const res = NextResponse.json({
+    ok: true, redirect: "/gestion",
+    ...(origineApp(req) ? { jeton } : {}),
+  });
+  res.cookies.set(cookieSession(jeton, 2));
   return res;
 }

@@ -77,18 +77,27 @@ export function AppShell({
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
-      document.referrer.startsWith("android-app://");
+      document.referrer.startsWith("android-app://") ||
+      // Application Android embarquée Capacitor (assets locaux).
+      window.location.protocol === "capacitor:" ||
+      (window.location.hostname === "localhost" &&
+        window.location.protocol === "https:");
     if (standalone) sessionStorage.setItem("hicfnd-mode-app", "1");
     setModeApp(standalone || sessionStorage.getItem("hicfnd-mode-app") === "1");
   }, []);
   const nav = variant === "admin" ? ADMIN_NAV : modeApp ? APP_NAV : MEMBER_NAV;
   const initiale = (moi?.nom || moi?.email || "H").trim().charAt(0).toUpperCase();
   return (
-    <div className="app-shell">
+    <div className={"app-shell" + (modeApp && variant === "member" ? " lota-app" : "")}>
       {/* Lot B : sidebar mobile en grille 2 colonnes comme l'artefact,
           y compris sous 420px (jamais un bloc 1 colonne). Style local
           préfixé pour ne pas dépendre de globals.css (lots parallèles). */}
-      <style>{`@media(max-width:1023px){.lotb-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lotb-nav .app-nav-link{min-width:0}.lotb-nav .app-nav-link span:first-of-type{min-width:0;overflow-wrap:anywhere}}`}</style>
+      <style>{`@media(max-width:1023px){.lotb-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lotb-nav .app-nav-link{min-width:0}.lotb-nav .app-nav-link span:first-of-type{min-width:0;overflow-wrap:anywhere}}
+        /* Mode application membre : la barre du bas 6 onglets de la
+           maquette remplace la sidebar. Site web (13 onglets) et
+           gestion propriétaire inchangés. */
+        .lota-app .app-side{display:none!important}
+        .lota-app .app-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}`}</style>
       <aside className="app-side">
         <a className="app-brand" href="/" aria-label="HICFND ACADEMIA — accueil">
           <Crest size={44} />

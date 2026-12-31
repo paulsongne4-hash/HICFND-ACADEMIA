@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { estAdmin } from "@/lib/admin-guard";
 import { sessionCookie } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { supabaseSession } from "@/lib/supabase-ssr";
+import { supabaseSession, utilisateurBearer } from "@/lib/supabase-ssr";
 
 // État de connexion réel : session Supabase (cookies SSR) OU session par
 // code d'accès (cookie signé). Sert au header, à Mon espace et à l'entrée
@@ -12,7 +12,13 @@ export async function GET() {
   let nom: string | null = null, email: string | null = null;
   let via: string | null = null, profileId: string | null = null;
 
-  const sb = await supabaseSession();
+  const bearer = await utilisateurBearer();
+  if (bearer) {
+    via = "compte"; profileId = bearer.id;
+    email = bearer.email ?? null;
+    nom = (bearer.user_metadata?.nom_complet as string) || email;
+  }
+  const sb = via ? null : await supabaseSession();
   if (sb) {
     const { data } = await sb.auth.getUser();
     if (data.user) {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { estAdmin } from "@/lib/admin-guard";
 import { sessionCookie } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { supabaseSession } from "@/lib/supabase-ssr";
+import { supabaseSession, utilisateurBearer } from "@/lib/supabase-ssr";
 
 // Socle commun /api/live + /api/live/signal (lot B).
 // Même règle d'accès que la page salle : propriétaire = tout ;
@@ -53,7 +53,9 @@ export async function identite(): Promise<{
 }> {
   const admin = await estAdmin();
   let profileId: string | null = null;
-  const sb = await supabaseSession();
+  const bearer = await utilisateurBearer();
+  if (bearer) profileId = bearer.id;
+  const sb = profileId ? null : await supabaseSession();
   if (sb) {
     const { data } = await sb.auth.getUser();
     if (data.user) profileId = data.user.id;

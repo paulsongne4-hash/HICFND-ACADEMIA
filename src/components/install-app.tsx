@@ -20,7 +20,13 @@ export default function InstallApp() {
     }
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+      // Déjà dans l'application (entrée /app ou Capacitor embarqué) :
+      // aucune invite d'installation par-dessus les écrans maquette.
+      window.location.pathname === "/app" ||
+      window.location.protocol === "capacitor:" ||
+      (window.location.hostname === "localhost" &&
+        window.location.protocol === "https:");
     if (standalone) return;
     if (localStorage.getItem("hicfnd-install-masque") === "1") return;
 

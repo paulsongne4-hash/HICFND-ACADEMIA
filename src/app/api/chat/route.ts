@@ -3,7 +3,7 @@ import { estAdmin } from "@/lib/admin-guard";
 import { FORMATIONS } from "@/lib/config";
 import { sessionCookie } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { supabaseSession } from "@/lib/supabase-ssr";
+import { supabaseSession, utilisateurBearer } from "@/lib/supabase-ssr";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +41,10 @@ async function profil(id: string) {
 
 async function membre(): Promise<Membre | "banni" | null> {
   const admin = await estAdmin();
-  const sb = await supabaseSession();
-  if (sb) {
-    const { data } = await sb.auth.getUser();
+  const bearer = await utilisateurBearer();
+  const sb = bearer ? null : await supabaseSession();
+  if (bearer || sb) {
+    const data = bearer ? { user: bearer } : (await sb!.auth.getUser()).data;
     if (data.user) {
       const p = await profil(data.user.id);
       if (p?.statut === "banni" && !admin) return "banni";

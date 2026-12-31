@@ -9,6 +9,8 @@ export type FormationPublique = {
   prixPromo: number;
   modules: number;
   lecons: number;
+  // Inscriptions actives réelles (tri « Populaires » de l'application).
+  inscrits: number;
 };
 
 export type ModulePublic = { titre: string; lecons: number };
@@ -46,6 +48,11 @@ export async function formationsPubliees(): Promise<FormationPublique[]> {
           if (cid) lecParCours.set(cid, (lecParCours.get(cid) ?? 0) + 1);
         });
       }
+      const inscritsParCours = new Map<string, number>();
+      const { data: enr } = await db.from("enrollments")
+        .select("course_id").in("course_id", ids).eq("statut", "actif");
+      (enr ?? []).forEach((e) =>
+        inscritsParCours.set(e.course_id, (inscritsParCours.get(e.course_id) ?? 0) + 1));
       return data.map((c) => ({
         slug: c.slug as string,
         titre: c.titre as string,
@@ -54,13 +61,14 @@ export async function formationsPubliees(): Promise<FormationPublique[]> {
         prixPromo: Number(c.prix_promo),
         modules: modParCours.get(c.id as string) ?? 0,
         lecons: lecParCours.get(c.id as string) ?? 0,
+        inscrits: inscritsParCours.get(c.id as string) ?? 0,
       }));
     }
   } catch {
     /* repli config ci-dessous */
   }
   return FORMATIONS.map((f) => ({
-    ...f, description: null, modules: 0, lecons: 0,
+    ...f, description: null, modules: 0, lecons: 0, inscrits: 0,
   }));
 }
 

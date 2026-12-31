@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 // Session membre par code d'accès / session administrateur par code secret :
 // cookie httpOnly signé HMAC côté serveur. Le secret de signature dérive de
@@ -34,7 +34,14 @@ export function lireJeton(token: string | undefined): Session | null {
 }
 export async function sessionCookie(): Promise<Session | null> {
   const jar = await cookies();
-  return lireJeton(jar.get(SESSION_COOKIE)?.value);
+  const parCookie = lireJeton(jar.get(SESSION_COOKIE)?.value);
+  if (parCookie) return parCookie;
+  // Application embarquee : meme jeton signe, transporte en en-tete
+  // (le cookie httpOnly du site n'existe pas dans la WebView de l'app).
+  try {
+    const h = await headers();
+    return lireJeton(h.get("x-hicfnd-session") ?? undefined);
+  } catch { return null; }
 }
 export function cookieSession(token: string, heures: number) {
   return {
