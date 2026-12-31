@@ -853,3 +853,42 @@ a.cover{display:block}
 .dash-quick{display:flex;flex-wrap:wrap;gap:10px}
 .dash-quick .btn{width:auto;margin-top:0}
 @media(max-width:560px){.hero-auth-big .hero-auth-btn{min-height:58px;font-size:17px}}
+
+/* ===== LOT A (2) : hero artefact exact + catalogue ===== */
+/* Badge pilule bordé or « ✦ BIENVENUE CHEZ HICFND ACADEMIA » */
+section.hero-blanc .badge.hero-badge-lot-a{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;border:1px solid #e3d5ae;background:rgba(255,255,255,.82);padding:.42rem .9rem;font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#6d5510;box-shadow:0 8px 22px rgba(122,95,16,.10)}
+section.hero-blanc .badge.hero-badge-lot-a:before{display:none}
+.hero-badge-spark{color:#b8912a;font-size:.8rem;line-height:1}
+/* Titre MAJUSCULES serif, échelle de l'artefact */
+h1.hero-title.hero-title-lot-a{font-family:var(--font-cinzel),Marcellus,Georgia,serif;text-transform:uppercase;font-size:1.92rem;line-height:1.2;letter-spacing:.01em;color:#030f26;margin-top:1.5rem}
+@media(min-width:640px){h1.hero-title.hero-title-lot-a{font-size:3rem}}
+@media(min-width:1024px){h1.hero-title.hero-title-lot-a{font-size:2.72rem;line-height:1.24}}
+h1.hero-title.hero-title-lot-a .gold{background:linear-gradient(100deg,#8a6d14 0%,#c9a227 38%,#e6c65c 52%,#b8912a 68%,#8a6d14 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 3 boutons visiteur : or / bleu nuit / blanc, coins 9px, icônes */
+.hero-auth-big{display:flex;flex-direction:column;gap:14px;margin-top:2rem;width:auto}
+.hero-auth-row{display:grid;gap:14px}
+@media(min-width:640px){.hero-auth-row{display:flex;flex-wrap:wrap}}
+.hero-auth-big .hero-auth-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;border-radius:9px;padding:1rem 2.25rem;font-size:1.125rem;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;border:1px solid transparent;transition:transform .18s ease,box-shadow .18s ease}
+@media(min-width:640px){.hero-auth-big .hero-auth-btn{width:auto}}
+.hero-auth-big .hero-auth-btn:hover{transform:translateY(-1px)}
+.hero-auth-big .hero-auth-or{background:linear-gradient(135deg,#e6c65c,#c9a227 55%,#a9871d);color:#231a02;box-shadow:0 10px 26px rgba(201,162,39,.35)}
+.hero-auth-big .hero-auth-navy{background:linear-gradient(160deg,#0a2456,#030f26);color:#fff;box-shadow:0 12px 26px rgba(3,15,38,.28)}
+.hero-auth-big .hero-auth-blanc{background:#fff;border-color:#c9cfdd;color:#0a2456;padding:.875rem 2rem;font-size:1rem;align-self:stretch}
+@media(min-width:640px){.hero-auth-big .hero-auth-blanc{align-self:flex-start}}
+.hero-auth-big .hero-auth-blanc:hover{border-color:#123a7d;color:#123a7d}
+.hero-auth-loading{min-height:150px}
+@media(min-width:640px){.hero-auth-loading{min-height:118px}}
+/* Vraie image campus de l'artefact */
+.hero-campus-figure{position:relative;margin:0 auto;width:100%;max-width:640px}
+.hero-campus-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:28px;box-shadow:0 32px 72px rgba(3,15,38,.30);outline:1px solid #e3d5ae}
+@media(min-width:1024px){.hero-campus-img{aspect-ratio:5/4}}
+/* Catalogue : compteurs par catégorie bien visibles, VIP mobile */
+.catalogue-cat-count{display:inline-flex;align-items:center;justify-content:center;min-width:1.7rem;padding:.12rem .45rem;border-radius:999px;background:#f3ecd9;color:#6d5510;font-size:.78rem;font-weight:800;opacity:1}
+.cat-btn.on .catalogue-cat-count{background:rgba(230,198,92,.25);color:#f0d98c}
+.catalogue-course-title{overflow:visible;white-space:normal}
+@media(max-width:1023px){
+  .catalogue-side{order:1}
+  .catalogue-main{order:2}
+  .catalogue-vip.catalogue-vip-visible{display:block;margin-top:18px;border:1.5px solid #e3d5ae}
+  .catalogue-vip.catalogue-vip-visible .btn{width:100%}
+}

@@ -1,4 +1,3 @@
-import { Icon } from "@/components/ui";
 import { AppShell, AppTitle } from "@/components/app-shell";
 import { estAdmin } from "@/lib/admin-guard";
 import { sessionCookie } from "@/lib/session";
@@ -6,6 +5,8 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { supabaseSession } from "@/lib/supabase-ssr";
 import { FORMATIONS } from "@/lib/config";
 import RoomOwnerPanel from "@/components/room-owner-panel";
+import RoomProgramme from "@/components/room-programme";
+import { ChatClient } from "@/components/chat-client";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,38 @@ export default async function Page({
     erreurBase = true;
   }
 
+  // Classification du contenu publié (lot C, libellés artefact) :
+  // annonce = préfixe « Annonce : » (ou contenu épinglé historique),
+  // ressource = lien Vidéo/Document, le reste = programme.
+  const estRessource = (c: string | null) =>
+    !!c && (c.startsWith("Vidéo :") || c.startsWith("Document :"));
+  const estAnnonce = (l: (typeof lessons)[number]) =>
+    !!l.contenu?.startsWith("Annonce :") ||
+    (l.epingle && !estRessource(l.contenu) &&
+      modules.find((m) => m.id === l.module_id)?.titre === l.titre);
+  const annonces = lessons.filter(estAnnonce);
+  const ressources = lessons.filter((l) => estRessource(l.contenu));
+  const aLaUne = [
+    ...annonces.filter((l) => l.epingle),
+    ...ressources.filter((l) => l.epingle),
+    ...lessons.filter(
+      (l) => l.epingle && !estAnnonce(l) && !estRessource(l.contenu),
+    ),
+  ];
+  const autresAnnonces = annonces.filter((l) => !l.epingle);
+  const texteAnnonce = (c: string | null) =>
+    (c ?? "").replace(/^Annonce :\n?/, "");
+  const lienRessource = (c: string | null) =>
+    c?.match(/https?:\/\/\S+/)?.[0] ?? null;
+  const programme = modules
+    .map((m) => ({
+      ...m,
+      lecons: lessons.filter(
+        (l) => l.module_id === m.id && !estAnnonce(l) && !estRessource(l.contenu),
+      ),
+    }))
+    .filter((m) => m.lecons.length > 0);
+
   return (
     <AppShell variant="member" active="salles">
       <AppTitle
@@ -135,44 +168,83 @@ export default async function Page({
               autorise={autorise}
               courseId={courseId}
             />
-            {modules.length === 0 ? (
+            {aLaUne.length > 0 && (
               <section className="panel">
-                <h2>Bienvenue dans votre salle</h2>
-                <p className="note">
-                  Les premiers cours et annonces de cette formation arrivent
-                  bientôt ici. En attendant, posez vos questions dans le{" "}
-                  <a href="/chat"><b>chat universel</b></a> ou à
-                  l&apos;assistant IA en bas à droite.
+                <h2>📌 À la une dans cette salle</h2>
+                <p className="note" style={{ marginTop: 0 }}>
+                  Les contenus importants épinglés par l&apos;équipe de
+                  l&apos;académie, en haut de la salle.
                 </p>
+                {aLaUne.map((l) => (
+                  <article key={l.id}>
+                    <h3>📌 {l.titre}</h3>
+                    {estRessource(l.contenu) ? (
+                      <p>
+                        <span className="note">Ressource épinglée · </span>
+                        {lienRessource(l.contenu) && (
+                          <a href={lienRessource(l.contenu)!} target="_blank" rel="noreferrer">
+                            <b>Ouvrir</b>
+                          </a>
+                        )}
+                      </p>
+                    ) : (
+                      <p style={{ whiteSpace: "pre-wrap" }}>{texteAnnonce(l.contenu)}</p>
+                    )}
+                  </article>
+                ))}
               </section>
-            ) : (
-              modules.map((m) => (
-                <section className="panel" key={m.id}>
-                  <h2>
-                    <Icon name="book" size={20} /> {m.titre}
-                    {m.epingle ? " · épinglé" : ""}
-                  </h2>
-                  {lessons
-                    .filter((l) => l.module_id === m.id)
-                    .map((l) => (
-                      <article key={l.id}>
-                        <h3>{l.titre}{l.epingle ? " · épinglé" : ""}</h3>
-                        {l.contenu && <p style={{ whiteSpace: "pre-wrap" }}>{l.contenu}</p>}
-                      </article>
-                    ))}
-                  {lessons.every((l) => l.module_id !== m.id) && (
-                    <p className="note">Contenu en préparation.</p>
-                  )}
-                </section>
-              ))
             )}
             <section className="panel">
-              <h2>Discussion</h2>
-              <p className="note">
-                Échangez avec l&apos;administration et les membres dans le{" "}
-                <a href="/chat"><b>chat universel</b></a>, ou posez votre
-                question à l&apos;assistant IA en bas à droite de l&apos;écran.
+              <h2>📣 Annonces de la salle</h2>
+              {autresAnnonces.length === 0 ? (
+                <p className="note">
+                  Aucune annonce pour le moment : les annonces de
+                  l&apos;équipe apparaîtront ici{annonces.length ? " (les annonces épinglées sont « À la une » ci-dessus)" : ""}.
+                </p>
+              ) : (
+                autresAnnonces.map((l) => (
+                  <article key={l.id}>
+                    <h3>{l.titre}</h3>
+                    <p style={{ whiteSpace: "pre-wrap" }}>{texteAnnonce(l.contenu)}</p>
+                  </article>
+                ))
+              )}
+            </section>
+            <section className="panel">
+              <h2>Échanger dans cette salle</h2>
+              <p className="note" style={{ marginTop: 0 }}>
+                Discutez directement avec l&apos;équipe de l&apos;académie et
+                les étudiants de cette formation.
               </p>
+              <ChatClient salonFixe={`salle-${slug}`} titreFixe="Discussion directe de la salle" />
+            </section>
+            <RoomProgramme slug={slug} modules={programme} />
+            <section className="panel">
+              <h2>Ressources de la salle</h2>
+              {ressources.length === 0 ? (
+                <p className="note">Aucune ressource publiée dans cette salle pour le moment.</p>
+              ) : (
+                ressources.map((l) => (
+                  <article key={l.id} style={{
+                    display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap",
+                  }}>
+                    <span style={{ flex: "1 1 220px" }}>
+                      <b>{l.titre}</b>
+                      {l.epingle ? " · 📌 épinglée" : ""}
+                      <br />
+                      <span className="note">
+                        {l.contenu?.startsWith("Vidéo :") ? "Vidéo" : "Document"}
+                      </span>
+                    </span>
+                    {lienRessource(l.contenu) && (
+                      <a className="btn btn-navy btn-sm" style={{ width: "auto" }}
+                        href={lienRessource(l.contenu)!} target="_blank" rel="noreferrer">
+                        Ouvrir
+                      </a>
+                    )}
+                  </article>
+                ))
+              )}
             </section>
           </>
         )}

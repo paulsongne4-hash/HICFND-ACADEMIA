@@ -218,6 +218,25 @@ export const DOMAINES: Record<string, string> = {
   "facebook-instagram": "Réseaux sociaux",
   "tiktok": "Réseaux sociaux",
   "vente-formations": "Vente de formations en ligne",
-  "capcut": "Création de contenus",
+  "capcut": "Outils numériques et productivité",
 };
 export const domaineDe = (slug: string) => DOMAINES[slug] ?? "Autres formations";
+
+// Titres complets exacts de l'artefact approuvé / de la base : si la
+// base renvoie un titre raccourci (« Vidéos IA »), l'affichage montre
+// toujours le titre complet. Une formation ajoutée par
+// l'administration garde son propre titre, jamais renommée.
+export const TITRES_COMPLETS: Record<string, string> = {
+  "marketing-digital": "Marketing digital complet",
+  "maitrise-ia": "Maîtrise de l'IA",
+  "videos-ia": "Création de vidéos avec l'IA",
+  "affiches-ia": "Création d'affiches avec l'IA",
+  "pinduoduo": "Pinduoduo",
+  "1688": "1688",
+  "facebook-instagram": "Facebook et Instagram",
+  "tiktok": "TikTok",
+  "vente-formations": "Vente de formations en ligne",
+  "capcut": "CapCut",
+};
+export const titreComplet = (slug: string, titre: string) =>
+  TITRES_COMPLETS[slug] ?? titre;

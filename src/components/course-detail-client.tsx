@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CourseVisual, COURSE_DETAILS, domaineDe } from "@/components/course-visual";
+import { CourseVisual, COURSE_DETAILS, domaineDe, titreComplet } from "@/components/course-visual";
 import { Icon } from "@/components/ui";
 import { useMe } from "@/components/me-client";
 import type { FormationPublique, ModulePublic } from "@/lib/formations-server";
@@ -21,6 +21,7 @@ export function CourseDetailClient({
   const [tab, setTab] = useState<"apropos" | "contenu" | "acces">("contenu");
   const d = COURSE_DETAILS[f.slug];
   const inscrit = !!moi?.formations?.some((x) => x.slug === f.slug);
+  const titre = titreComplet(f.slug, f.titre);
   const includes: [string, string][] = [
     ["book", `${f.modules} module${f.modules > 1 ? "s" : ""} · ${f.lecons} leçon${f.lecons > 1 ? "s" : ""} publiée${f.lecons > 1 ? "s" : ""}`],
     ["video", "Sessions en direct de la formation"],
@@ -36,11 +37,11 @@ export function CourseDetailClient({
         <div className="detail-grid">
           <article className="card detail-card">
             <div className="detail-cover">
-              <CourseVisual slug={f.slug} titre={f.titre} />
+              <CourseVisual slug={f.slug} titre={titre} />
             </div>
             <div className="detail-body">
               <p className="course-domain">{domaineDe(f.slug)}</p>
-              <h1>{f.titre}</h1>
+              <h1>{titre}</h1>
               {d && <p className="detail-tagline">{d.tag}</p>}
               <div className="detail-tabs" role="tablist" aria-label="Détail de la formation">
                 {([
@@ -143,13 +144,19 @@ export function CourseDetailClient({
               </>
             ) : (
               <>
-                <a className="btn btn-navy detail-cta" href={`/choisir?formation=${f.slug}`}>
-                  Acheter cette formation
-                </a>
+                {moi?.connecte ? (
+                  <a className="btn btn-navy detail-cta" href={`/choisir?formation=${f.slug}`}>
+                    Acheter cette formation
+                  </a>
+                ) : (
+                  <a className="btn btn-navy detail-cta" href="/inscription">
+                    S&apos;inscrire pour acheter
+                  </a>
+                )}
                 <p className="detail-fine">
-                  Paiement sécurisé SasPay (mobile money et carte bancaire) :
-                  votre salle s&apos;ouvre après confirmation du paiement.
-                  {moi?.connecte ? "" : " Tout le monde peut payer, votre compte est créé ou relié automatiquement."}
+                  {moi?.connecte
+                    ? "Paiement sécurisé SasPay (mobile money et carte bancaire) : votre salle s'ouvre après confirmation du paiement."
+                    : "Inscription d'abord, puis choix de vos formations dans votre espace."}
                 </p>
               </>
             )}
@@ -173,11 +180,11 @@ export function CourseDetailClient({
               {related.map((r) => (
                 <article key={r.slug} className="card course">
                   <a className="cover" href={`/formations/${r.slug}`}
-                    aria-label={`Voir le détail de ${r.titre}`}>
-                    <CourseVisual slug={r.slug} titre={r.titre} />
+                    aria-label={`Voir le détail de ${titreComplet(r.slug, r.titre)}`}>
+                    <CourseVisual slug={r.slug} titre={titreComplet(r.slug, r.titre)} />
                   </a>
                   <div className="body">
-                    <h3><a href={`/formations/${r.slug}`}>{r.titre}</a></h3>
+                    <h3 className="catalogue-course-title"><a href={`/formations/${r.slug}`}>{titreComplet(r.slug, r.titre)}</a></h3>
                     <div className="price-row">
                       <div>
                         {r.prixNormal && r.prixNormal > r.prixPromo && (

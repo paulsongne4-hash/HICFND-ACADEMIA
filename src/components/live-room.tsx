@@ -151,12 +151,14 @@ function TuileVideo({
 export default function LiveRoom({
   sessionId,
   titre,
+  description,
   admin,
   onQuitter,
   onTermine,
 }: {
   sessionId: string;
   titre: string;
+  description?: string;
   admin: boolean;
   onQuitter?: () => void;
   onTermine?: () => void;
@@ -655,6 +657,9 @@ export default function LiveRoom({
           <b>{titre}</b> est en direct. Rejoignez avec votre caméra et votre
           micro, directement dans la page — aucun lien externe.
         </p>
+        {description && (
+          <p className="note" style={{ whiteSpace: "pre-wrap" }}>{description}</p>
+        )}
         {avis && <p className="note" role="status">{avis}</p>}
         <label style={{ display: "block", fontWeight: 700, margin: "12px 0 6px" }}>
           Votre nom affiché

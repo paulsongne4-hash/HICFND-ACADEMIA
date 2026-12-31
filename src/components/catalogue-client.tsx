@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { CourseCard } from "@/components/course-card";
-import { domaineDe, COURSE_DETAILS } from "@/components/course-visual";
+import { domaineDe, COURSE_DETAILS, titreComplet } from "@/components/course-visual";
 import { useMe } from "@/components/me-client";
 import type { FormationPublique } from "@/lib/formations-server";
 
@@ -20,11 +20,11 @@ export function CatalogueClient({ formations }: { formations: FormationPublique[
     const q = query.trim().toLowerCase();
     const rows = formations.filter((f) =>
       (!domaine || domaineDe(f.slug) === domaine) &&
-      (!q || `${f.titre} ${domaineDe(f.slug)} ${f.description ?? ""} ${COURSE_DETAILS[f.slug]?.desc ?? ""}`
+      (!q || `${titreComplet(f.slug, f.titre)} ${f.titre} ${domaineDe(f.slug)} ${f.description ?? ""} ${COURSE_DETAILS[f.slug]?.desc ?? ""}`
         .toLowerCase().includes(q)));
     if (tri === "prix-asc") return [...rows].sort((a, b) => a.prixPromo - b.prixPromo);
     if (tri === "prix-desc") return [...rows].sort((a, b) => b.prixPromo - a.prixPromo);
-    if (tri === "titre") return [...rows].sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+    if (tri === "titre") return [...rows].sort((a, b) => titreComplet(a.slug, a.titre).localeCompare(titreComplet(b.slug, b.titre), "fr"));
     return rows;
   }, [formations, domaine, query, tri]);
 
@@ -36,20 +36,20 @@ export function CatalogueClient({ formations }: { formations: FormationPublique[
           <button type="button" onClick={() => setDomaine("")}
             className={"cat-btn" + (domaine === "" ? " on" : "")}
             aria-pressed={domaine === ""}>
-            <span>Toutes les catégories</span><span className="cat-count">{formations.length}</span>
+            <span>Toutes les catégories</span><span className="cat-count catalogue-cat-count">{formations.length}</span>
           </button>
           {domaines.map((d) => (
             <button key={d} type="button" onClick={() => setDomaine(d)}
               className={"cat-btn" + (domaine === d ? " on" : "")}
               aria-pressed={domaine === d}>
               <span>{d}</span>
-              <span className="cat-count">
+              <span className="cat-count catalogue-cat-count">
                 {formations.filter((f) => domaineDe(f.slug) === d).length}
               </span>
             </button>
           ))}
         </div>
-        <div className="catalogue-vip">
+        <div className="catalogue-vip catalogue-vip-visible">
           <p className="vip-line">♛ Pack intégral VIP</p>
           <p>Toutes les formations actuelles et à venir, gratuitement — 150 000 FCFA.</p>
           <a className="btn btn-gold btn-sm" href={

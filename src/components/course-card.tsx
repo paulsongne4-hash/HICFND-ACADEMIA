@@ -1,5 +1,5 @@
 "use client";
-import { CourseVisual, COURSE_DETAILS, domaineDe } from "@/components/course-visual";
+import { CourseVisual, COURSE_DETAILS, domaineDe, titreComplet } from "@/components/course-visual";
 import { useMe } from "@/components/me-client";
 import type { FormationPublique } from "@/lib/formations-server";
 
@@ -15,17 +15,18 @@ export function CourseCard({ f }: { f: FormationPublique }) {
   const remise = f.prixNormal && f.prixNormal > f.prixPromo
     ? Math.round((1 - f.prixPromo / f.prixNormal) * 100) : 0;
   const inscrit = !!moi?.formations?.some((x) => x.slug === f.slug);
+  const titre = titreComplet(f.slug, f.titre);
   return (
     <article className="card course">
       <a className="cover" href={`/formations/${f.slug}`}
-        aria-label={`Voir le détail de ${f.titre}`}>
-        <CourseVisual slug={f.slug} titre={f.titre} />
+        aria-label={`Voir le détail de ${titre}`}>
+        <CourseVisual slug={f.slug} titre={titre} />
         {d && <span className="cover-tag">{d.tag}</span>}
         {remise > 0 && <span className="cover-off">-{remise}%</span>}
       </a>
       <div className="body">
         <p className="course-domain">{domaineDe(f.slug)}</p>
-        <h3><a href={`/formations/${f.slug}`}>{f.titre}</a></h3>
+        <h3 className="catalogue-course-title"><a href={`/formations/${f.slug}`}>{titre}</a></h3>
         <p>{f.description || d?.desc || "Formation pratique de HICFND ACADEMIA, avec sa salle dédiée, sa discussion directe et l'assistant IA."}</p>
         <p className="course-meta">
           {f.modules} module{f.modules > 1 ? "s" : ""} · {f.lecons} leçon{f.lecons > 1 ? "s" : ""} publiée{f.lecons > 1 ? "s" : ""}

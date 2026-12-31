@@ -8,9 +8,9 @@ import { useMe, deconnexion } from "@/components/me-client";
 // header/footer marketing. Espace étudiant, chat, salles et gestion.
 export type NavItem = { id: string; label: string; icon: string; href?: string };
 
-// Onglets membre exacts de la version approuvée (progression,
-// paiements et notifications restent accessibles depuis le tableau
-// de bord). Le propriétaire voit en plus « Gestion propriétaire ».
+// Onglets membre : les 13 exacts de l'artefact approuvé, dans son
+// ordre (Ma progression / Notifications = vues du tableau de bord
+// promues en onglets ; Choisir mes formations = page de choix réelle).
 export const MEMBER_NAV: NavItem[] = [
   { id: "tableau-de-bord", label: "Tableau de bord", icon: "laptop", href: "/mon-espace" },
   { id: "mes-formations", label: "Mes formations", icon: "grad", href: "/mon-espace?vue=mes-formations" },
@@ -19,25 +19,42 @@ export const MEMBER_NAV: NavItem[] = [
   { id: "seances-live", label: "Séances live", icon: "video", href: "/mon-espace?vue=seances-live" },
   { id: "certificats", label: "Certificats", icon: "award", href: "/mon-espace?vue=certificats" },
   { id: "parametres", label: "Paramètres", icon: "tools", href: "/mon-espace?vue=parametres" },
+  { id: "choisir", label: "Choisir mes formations", icon: "cart", href: "/choisir" },
+  { id: "bibliotheque", label: "Bibliothèque", icon: "layers", href: "/mon-espace?vue=bibliotheque" },
+  { id: "paiements", label: "Paiements", icon: "box", href: "/mon-espace?vue=paiements" },
+  { id: "assistance", label: "Assistance", icon: "megaphone", href: "/mon-espace?vue=assistance" },
+  { id: "progression", label: "Ma progression", icon: "target", href: "/mon-espace?vue=progression" },
+  { id: "notifications", label: "Notifications", icon: "spark", href: "/mon-espace?vue=notifications" },
 ];
 
+// Gestion propriétaire : les 13 exacts de l'artefact approuvé, dans
+// son ordre (« Utilisateurs », jamais « Inscrits »). La publication de
+// contenus de salles vit dans l'onglet Formations.
 export const ADMIN_NAV: NavItem[] = [
   { id: "dashboard", label: "Dashboard", icon: "laptop" },
-  { id: "inscrits", label: "Inscrits", icon: "users" },
+  { id: "demandes", label: "Demandes d'inscription", icon: "box" },
   { id: "paiements", label: "Paiements", icon: "cart" },
   { id: "inscrire", label: "Inscrire une personne", icon: "pen" },
+  { id: "utilisateurs", label: "Utilisateurs", icon: "users" },
   { id: "formations", label: "Formations", icon: "book" },
-  { id: "contenus", label: "Contenus des salles", icon: "layers" },
+  { id: "packs", label: "Packs", icon: "layers" },
+  { id: "seances-live", label: "Séances live", icon: "video" },
+  { id: "moderation", label: "Modération", icon: "megaphone" },
   { id: "certificats", label: "Certificats", icon: "award" },
+  { id: "parametres", label: "Paramètres", icon: "tools" },
+  { id: "assistant-ia", label: "Assistant IA", icon: "cpu" },
   { id: "journal", label: "Sécurité & journal", icon: "shield" },
 ];
 
 export function AppShell({
-  variant, active, onNavigate, children,
+  variant, active, onNavigate, badges, children,
 }: {
   variant: "member" | "admin";
   active: string;
   onNavigate?: (id: string) => void;
+  // Pastilles compteurs RÉELS (demandes en attente, codes actifs…) :
+  // affichées uniquement si > 0, jamais de chiffre inventé.
+  badges?: Record<string, number>;
   children: ReactNode;
 }) {
   const moi = useMe();
@@ -45,6 +62,10 @@ export function AppShell({
   const initiale = (moi?.nom || moi?.email || "H").trim().charAt(0).toUpperCase();
   return (
     <div className="app-shell">
+      {/* Lot B : sidebar mobile en grille 2 colonnes comme l'artefact,
+          y compris sous 420px (jamais un bloc 1 colonne). Style local
+          préfixé pour ne pas dépendre de globals.css (lots parallèles). */}
+      <style>{`@media(max-width:1023px){.lotb-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lotb-nav .app-nav-link{min-width:0}.lotb-nav .app-nav-link span:first-of-type{min-width:0;overflow-wrap:anywhere}}`}</style>
       <aside className="app-side">
         <a className="app-brand" href="/" aria-label="HICFND ACADEMIA — accueil">
           <Crest size={44} />
@@ -59,10 +80,19 @@ export function AppShell({
               : <span className="app-role">{moi && !moi.connecte ? "Non connecté" : variant === "admin" ? "Administration" : "Étudiant"}</span>}
           </div>
         </div>
-        <nav className="app-nav" aria-label={variant === "admin" ? "Gestion de l'académie" : "Espace étudiant"}>
+        <nav className="app-nav lotb-nav" aria-label={variant === "admin" ? "Gestion de l'académie" : "Espace étudiant"}>
           {nav.map((item) => {
             const cls = "app-nav-link" + (active === item.id ? " on" : "");
-            const inner = (<><Icon name={item.icon} size={18} /><span>{item.label}</span></>);
+            const badge = badges?.[item.id] ?? 0;
+            const inner = (<><Icon name={item.icon} size={18} /><span>{item.label}</span>
+              {badge > 0 ? (
+                <span aria-label={`${badge} en attente`} style={{
+                  marginLeft: "auto", flex: "none", borderRadius: 999,
+                  background: item.id === "moderation" ? "#dc2626" : "#c9a227",
+                  color: item.id === "moderation" ? "#fff" : "#231a02",
+                  padding: "1px 8px", fontSize: 12, fontWeight: 800,
+                }}>{badge}</span>
+              ) : null}</>);
             return onNavigate && !item.href ? (
               <button key={item.id} type="button" className={cls}
                 aria-current={active === item.id ? "page" : undefined}
@@ -76,6 +106,7 @@ export function AppShell({
                 aria-current={active === item.id ? "page" : undefined}>{inner}</a>
             );
           })}
+          <span aria-hidden="true" style={{ gridColumn: "1 / -1", borderTop: "1px solid rgba(255,255,255,.12)", margin: "6px 0 2px" }} />
           {variant === "member" && moi?.estAdmin ? (
             <a className="app-nav-link" href="/gestion">
               <Icon name="shield" size={18} /><span>Gestion propriétaire</span>

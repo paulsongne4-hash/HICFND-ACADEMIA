@@ -67,7 +67,7 @@ export async function identite(): Promise<{
 
 export async function autoriseSalle(
   db: Db,
-  courseId: string,
+  courseId: string | null,
   admin: boolean,
   profileId: string | null,
 ): Promise<boolean> {
@@ -79,6 +79,9 @@ export async function autoriseSalle(
     .eq("id", profileId)
     .maybeSingle();
   if (!profil || profil.statut === "banni") return false;
+  // Séance pour toute l'académie (course_id NULL, migration 0004) :
+  // tout élève inscrit connecté, banni refusé ci-dessus.
+  if (!courseId) return true;
   if (profil.vip) return true;
   const { data: enr } = await db
     .from("enrollments")
@@ -115,3 +118,15 @@ export async function sallesAccessibles(
 
 export const CHAMPS_SEANCE =
   "id,course_id,titre,debut,duree_min,statut,created_at,started_at,ended_at";
+// Avec description (migration 0004) ; le code retombe sur CHAMPS_SEANCE
+// si la colonne n'existe pas encore.
+export const CHAMPS_SEANCE_DESC = CHAMPS_SEANCE + ",description";
+
+export function descriptionAbsente(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null;
+  if (!e) return false;
+  if (e.code === "42703" || e.code === "PGRST204") return true;
+  const m = (e.message ?? "").toLowerCase();
+  return m.includes("description") &&
+    (m.includes("does not exist") || m.includes("schema cache") || m.includes("column"));
+}

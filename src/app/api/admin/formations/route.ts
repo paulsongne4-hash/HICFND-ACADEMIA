@@ -52,6 +52,38 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // Vider la salle (lot C) : contenu pédagogique seul ; étudiants,
+  // accès, discussion et séances live conservés. Confirmation VIDER
+  // exigée côté serveur, propriétaire uniquement (exigerAdmin).
+  if (action === "vider-salle") {
+    const slug = typeof body.slug === "string" ? body.slug.trim() : "";
+    if (body.confirmation !== "VIDER") {
+      return NextResponse.json({ error: "Écrivez VIDER pour confirmer." }, { status: 400 });
+    }
+    const { data: course } = await db.from("courses").select("id")
+      .eq("slug", slug).maybeSingle();
+    if (!course) {
+      return NextResponse.json({ error: "Formation introuvable." }, { status: 404 });
+    }
+    const { data: mods } = await db.from("modules").select("id")
+      .eq("course_id", course.id);
+    const moduleIds = (mods ?? []).map((m) => m.id);
+    let lessons = 0;
+    if (moduleIds.length) {
+      const { data: supprimees, error: e1 } = await db.from("lessons")
+        .delete().in("module_id", moduleIds).select("id");
+      if (e1) return NextResponse.json({ error: e1.message }, { status: 500 });
+      lessons = supprimees?.length ?? 0;
+    }
+    const { data: modulesSupprimes, error: e2 } = await db.from("modules")
+      .delete().eq("course_id", course.id).select("id");
+    if (e2) return NextResponse.json({ error: e2.message }, { status: 500 });
+    await journaliser("salle_videe", slug);
+    return NextResponse.json({
+      ok: true, modules: modulesSupprimes?.length ?? 0, lessons,
+    });
+  }
+
   if (action === "contenu") {
     const courseId = typeof body.course_id === "string" ? body.course_id : "";
     const titre = typeof body.titre === "string" ? body.titre.trim() : "";

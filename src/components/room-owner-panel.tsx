@@ -11,8 +11,9 @@ import LiveRoom from "@/components/live-room";
 
 type Seance = {
   id: string;
-  course_id: string;
+  course_id: string | null;
   titre: string;
+  description?: string | null;
   debut: string;
   duree_min: number;
   statut: "programme" | "en_direct" | "termine" | "annule";
@@ -114,6 +115,9 @@ export default function RoomOwnerPanel({
   const [sDate, setSDate] = useState("");
   const [sHeure, setSHeure] = useState("");
   const [sDuree, setSDuree] = useState("60");
+  const [sDescription, setSDescription] = useState("");
+  const [viderOuvert, setViderOuvert] = useState(false);
+  const [viderConfirmation, setViderConfirmation] = useState("");
 
   // Formulaire publication.
   const [pType, setPType] = useState("lecon");
@@ -191,8 +195,8 @@ export default function RoomOwnerPanel({
     setBusy(true);
     setMsg("");
     try {
-      await poster("/api/live", corps);
-      setMsg(succes);
+      const d = await poster("/api/live", corps);
+      setMsg(d.avertissement || succes);
       await chargerSeances();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Action refusée.");
@@ -210,6 +214,7 @@ export default function RoomOwnerPanel({
     }
     const corps = {
       titre: sTitre.trim(),
+      description: sDescription.trim(),
       debut: debutLocal.toISOString(),
       duree_min: Number(sDuree) || 60,
     };
@@ -226,6 +231,7 @@ export default function RoomOwnerPanel({
       );
     }
     setSTitre("");
+    setSDescription("");
   }
 
   function preparerReprogrammation(s: Seance) {
@@ -233,6 +239,7 @@ export default function RoomOwnerPanel({
     const pad = (n: number) => String(n).padStart(2, "0");
     setSeanceEnEdition(s.id);
     setSTitre(s.titre);
+    setSDescription(s.description ?? "");
     setSDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
     setSHeure(`${pad(d.getHours())}:${pad(d.getMinutes())}`);
     setSDuree(String(s.duree_min));
@@ -250,6 +257,7 @@ export default function RoomOwnerPanel({
       return;
     }
     let contenu = pTexte.trim();
+    if (pType === "annonce") contenu = `Annonce :\n${contenu}`;
     if (pType === "video" || pType === "document") {
       let urlOk = false;
       try {
@@ -311,6 +319,28 @@ export default function RoomOwnerPanel({
     }
   }
 
+  async function viderSalle(e: React.FormEvent) {
+    e.preventDefault();
+    if (viderConfirmation.trim() !== "VIDER") return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const d = await poster("/api/admin/formations", {
+        action: "vider-salle", slug, confirmation: "VIDER",
+      });
+      setMsg(
+        `Salle vidée : ${d.modules ?? 0} module(s) et ${d.lessons ?? 0} leçon(s) supprimés. Vous pouvez publier le nouveau contenu.`,
+      );
+      setViderOuvert(false);
+      setViderConfirmation("");
+      router.refresh();
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "Vidage refusé.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const ligneSeance = (s: Seance) => (
     <li
       key={s.id}
@@ -328,7 +358,14 @@ export default function RoomOwnerPanel({
         <br />
         <span className="note">
           {formaterDate(s.debut)} · {s.duree_min} min
+          {!s.course_id ? " · Toute l'académie" : ""}
         </span>
+        {s.description && (
+          <>
+            <br />
+            <span className="note">{s.description}</span>
+          </>
+        )}
       </span>
       {admin && s.statut === "programme" && (
         <>
@@ -382,9 +419,72 @@ export default function RoomOwnerPanel({
     </li>
   );
 
+  const allerA = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
   return (
     <>
-      <section className="panel">
+      {admin && (
+        <section className="panel">
+          <h2>Édition de la salle — propriétaire seul</h2>
+          <p className="note" style={{ marginTop: 0 }}>
+            C&apos;est vous, le propriétaire, qui modifiez cette formation et
+            postez vous-même son contenu dans la salle : modules, leçons et
+            vidéos, documents, annonces épinglées — et vous organisez vos
+            séances live directement dans la salle, juste en dessous.
+          </p>
+          {msg && <p className="note" role="status"><b>{msg}</b></p>}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" style={btnNavy}
+              onClick={() => allerA("modifier-formation")}>
+              Modifier les informations de la formation
+            </button>
+            <button type="button" style={{ ...btn, background: "#d9b64a", borderColor: "#d9b64a" }}
+              onClick={() => allerA("publier-salle")}>
+              Publier un module ou une annonce
+            </button>
+            <button type="button" style={{ ...btn, background: "#c62828", color: "#fff", borderColor: "#c62828" }}
+              onClick={() => allerA("seances-live-salle")}>
+              Organiser une séance live
+            </button>
+            <button type="button" style={btn} aria-expanded={viderOuvert}
+              onClick={() => setViderOuvert(!viderOuvert)}>
+              Vider la salle (supprimer l&apos;ancien contenu)
+            </button>
+          </div>
+          {viderOuvert && (
+            <form onSubmit={viderSalle} style={{
+              marginTop: 16, border: "1px solid #f0c9c9", background: "#fdf2f2",
+              borderRadius: 14, padding: 16,
+            }}>
+              <p className="note" style={{ marginTop: 0, color: "#8c1d18" }}>
+                Supprimer tout le contenu pédagogique de cette salle :
+                modules, leçons, ressources et annonces (épingles comprises).
+                Les étudiants, leurs accès, la discussion de la salle et les
+                sessions en direct seront conservés. Cette suppression est
+                définitive.
+              </p>
+              <label htmlFor="vider-confirmation">Écrivez VIDER pour confirmer</label>
+              <input
+                id="vider-confirmation" value={viderConfirmation}
+                onChange={(e) => setViderConfirmation(e.target.value.toUpperCase())}
+                style={{ maxWidth: 220, textTransform: "uppercase" }} required
+              />
+              <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button type="submit" style={btnDanger}
+                  disabled={busy || viderConfirmation.trim() !== "VIDER"}>
+                  {busy ? "Suppression…" : "Vider définitivement la salle"}
+                </button>
+                <button type="button" style={btn}
+                  onClick={() => { setViderOuvert(false); setViderConfirmation(""); }}>
+                  Annuler
+                </button>
+              </p>
+            </form>
+          )}
+        </section>
+      )}
+      <section className="panel" id="seances-live-salle">
         <h2>Séances live — {titre}</h2>
         {msg && <p className="note" role="status"><b>{msg}</b></p>}
         {charge ? (
@@ -398,6 +498,7 @@ export default function RoomOwnerPanel({
                 key={enDirect.id}
                 sessionId={enDirect.id}
                 titre={enDirect.titre}
+                description={enDirect.description ?? undefined}
                 admin={admin}
                 onTermine={() => void chargerSeances()}
                 onQuitter={() => void chargerSeances()}
@@ -473,6 +574,12 @@ export default function RoomOwnerPanel({
                 />
               </div>
             </div>
+            <label htmlFor="live-description">Description</label>
+            <textarea
+              id="live-description" value={sDescription} rows={3}
+              onChange={(e) => setSDescription(e.target.value.slice(0, 2000))}
+              placeholder="Ce que les élèves verront et feront pendant la séance…"
+            />
             <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button type="submit" style={btnNavy} disabled={busy}>
                 {seanceEnEdition ? "Valider la reprogrammation" : "Programmer la séance"}
@@ -491,7 +598,7 @@ export default function RoomOwnerPanel({
       </section>
 
       {admin && (
-        <section className="panel">
+        <section className="panel" id="publier-salle">
           <h2>Publier dans cette salle</h2>
           <p className="note" style={{ marginTop: 0 }}>
             Module, leçon, vidéo (lien), document (lien) ou annonce épinglée —
@@ -561,7 +668,7 @@ export default function RoomOwnerPanel({
       )}
 
       {admin && (
-        <section className="panel">
+        <section className="panel" id="modifier-formation">
           <h2>Modifier cette formation</h2>
           {formation ? (
             <form onSubmit={sauverFormation}>

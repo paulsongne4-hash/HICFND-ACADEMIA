@@ -5,7 +5,6 @@ import { CertVerify } from "@/components/cert-verify";
 import { PresentationVideo } from "@/components/presentation-video";
 import { HeroAuthLine } from "@/components/hero-auth";
 import { JoinLink } from "@/components/me-client";
-import { HERO_ART } from "@/lib/hero-art";
 
 // Landing alignée sur le design testé et approuvé ici (artefact
 // HICFND ACADEMIA) : ce qui est testé ici est exactement ce qui est
@@ -52,16 +51,9 @@ const ETAPES = [
   ["award", "Obtenez votre certificat", "Validez vos compétences et boostez votre avenir"],
 ] as const;
 
-function HeroArt() {
-  return (
-    // Illustration simple et nette, intégrée en carte arrondie sans
-    // mask : élèves, chapeau de diplômé et livre ouvert, bleu nuit et or.
-    <img className="art hero-art-img" src={HERO_ART}
-      alt="Élèves de HICFND ACADEMIA, chapeau de diplômé doré et livre ouvert sur fond bleu nuit" />
-  );
-}
-
+// Accueil toujours frais : jamais une version en cache du hero.
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function Page() {
   const formations = await formationsPubliees();
@@ -73,8 +65,11 @@ export default async function Page() {
         <section className="hero hero-blanc" id="accueil">
           <div className="hero-in">
             <div className="hero-copy">
-              <span className="badge">Bienvenue chez HICFND Academia</span>
-              <h1 className="hero-title">
+              <span className="badge hero-badge-lot-a">
+                <span className="hero-badge-spark" aria-hidden="true">✦</span>
+                Bienvenue chez HICFND Academia
+              </span>
+              <h1 className="hero-title hero-title-lot-a">
                 <span className="hero-line">Apprenez aujourd&apos;hui.</span>
                 <span className="hero-line">Maîtrisez le numérique.</span>
                 <span className="hero-line gold">Construisez votre avenir.</span>
@@ -90,10 +85,8 @@ export default async function Page() {
                 l&apos;académie évolue, de nouvelles formations seront
                 intégrées à la plateforme.
               </p>
-              <div className="hero-cta">
-                <a className="btn btn-navy" href="/formations">Découvrir nos formations</a>
-                <JoinLink className="btn btn-white">Rejoindre l&apos;académie</JoinLink>
-              </div>
+              {/* Exactement les 3 boutons de l'artefact (voir hero-auth) :
+                  aucun CTA doublon au-dessus. */}
               <HeroAuthLine />
               <p className="hero-parcours">
                 <Icon name="users" size={19} />
@@ -103,7 +96,11 @@ export default async function Page() {
               </p>
             </div>
             <div className="hero-art">
-              <HeroArt />
+              <figure className="hero-campus-figure">
+                <img className="hero-campus-img" src="/campus-hicfnd.webp"
+                  width={1600} height={900} fetchPriority="high"
+                  alt="Élèves de HICFND ACADEMIA en train d'apprendre les compétences numériques avec leur formatrice, dans un espace bleu nuit et or" />
+              </figure>
             </div>
           </div>
           <div className="benefits-band">
