@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (typeof acheteur === "string") {
     return NextResponse.json({ error: acheteur }, { status: 400 });
   }
-  const selection = validerSelection(body.courses, body.pack);
+  const selection = await validerSelection(body.courses, body.pack);
   if (!selection) {
     return NextResponse.json(
       { error: "Choisissez au moins une formation ou un pack." }, { status: 400 });

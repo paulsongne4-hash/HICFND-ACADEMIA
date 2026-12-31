@@ -37,18 +37,41 @@ export async function GET() {
         nom = p.nom || nom; email = p.email || email;
         certifie = !!p.certifie; vip = !!p.vip;
       }
-      const { data: enr } = await db.from("enrollments")
-        .select("course_id").eq("profile_id", profileId).eq("statut", "actif");
-      const ids = (enr ?? []).map((r) => r.course_id);
-      if (ids.length) {
+      if (admin) {
+        // Propriétaire : accès à TOUTES les formations et toutes les
+        // salles, même vides, sans inscription ni paiement.
         const { data: cs } = await db.from("courses")
-          .select("slug,titre").in("id", ids).order("ordre");
+          .select("slug,titre").order("ordre");
         formations = cs ?? [];
+        vip = true;
+      } else {
+        const { data: enr } = await db.from("enrollments")
+          .select("course_id").eq("profile_id", profileId).eq("statut", "actif");
+        const ids = (enr ?? []).map((r) => r.course_id);
+        if (ids.length) {
+          const { data: cs } = await db.from("courses")
+            .select("slug,titre").in("id", ids).order("ordre");
+          formations = cs ?? [];
+        }
+        // VIP : toutes les formations actuelles et futures.
+        if (vip) {
+          const { data: cs } = await db.from("courses")
+            .select("slug,titre").eq("publie", true).order("ordre");
+          if (cs?.length) formations = cs;
+        }
       }
     }
   } catch { /* profil pas encore créé : l'état de connexion reste vrai */ }
+  if (admin && !formations.length) {
+    vip = true;
+    try {
+      const { data: cs } = await supabaseAdmin().from("courses")
+        .select("slug,titre").order("ordre");
+      formations = cs ?? [];
+    } catch { /* base injoignable : gestion reste accessible */ }
+  }
   return NextResponse.json({
-    connecte: true, via, nom, email, estAdmin: admin,
+    connecte: true, via, nom, email, estAdmin: admin, proprietaire: admin,
     certifie, vip, formations,
   });
 }

@@ -1,4 +1,5 @@
-import { FORMATIONS } from "@/lib/config";
+import { HICFND_SIGNIFICATION } from "@/lib/config";
+import { formationsPubliees } from "@/lib/formations-server";
 import { Shell, Icon } from "@/components/ui";
 import { CourseCard } from "@/components/course-card";
 import { CertVerify } from "@/components/cert-verify";
@@ -58,7 +59,12 @@ function Laurels({ className = "" }: { className?: string }) {
 }
 
 
-export default function Page() {
+// Catalogue évolutif : rendu dynamique pour que les formations
+// ajoutées par l'administration apparaissent sans redéploiement.
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const formations = await formationsPubliees();
   return (
     <Shell>
       <main>
@@ -74,9 +80,11 @@ export default function Page() {
                 <span className="hero-line">SON AVENIR.</span>
               </h1>
               <p className="lead">
-                HICFND ACADEMIA est la plateforme de formation en ligne qui
-                t&apos;accompagne à chaque étape de ton développement
-                personnel et professionnel.
+                HICFND ACADEMIA — {HICFND_SIGNIFICATION}. La plateforme de
+                formation en ligne qui t&apos;accompagne à chaque étape de
+                ton développement personnel et professionnel. Au fur et à
+                mesure que l&apos;académie évolue, de nouvelles formations
+                seront intégrées à la plateforme.
               </p>
               <div className="hero-cta">
                 <a className="btn btn-gold" href="/formations">
@@ -84,6 +92,10 @@ export default function Page() {
                 </a>
                 <WatchVideoButton />
               </div>
+              <p className="hero-auth-discret">
+                Déjà membre ? <a href="/connexion">Se connecter</a>
+                {" · "}<a href="/inscription">S&apos;inscrire</a>
+              </p>
               <div className="hero-points">
                 <span><Icon name="shield" size={18} /> Paiement sécurisé SasPay</span>
                 <span><Icon name="award" size={18} /> Certificat vérifiable</span>
@@ -101,7 +113,7 @@ export default function Page() {
           <div className="band-in">
             <div className="adv stat-real">
               <span className="ic"><Icon name="grad" size={34} /></span>
-              <div><b><span data-count="10">10</span></b><p>Formations au catalogue</p></div>
+              <div><b><span data-count={formations.length}>{formations.length}</span></b><p>Formations au catalogue</p></div>
             </div>
             <div className="adv stat-real">
               <span className="ic"><Icon name="layers" size={34} /></span>
@@ -147,7 +159,7 @@ export default function Page() {
               achetée ouvre uniquement sa propre salle, avec ses cours, sa
               discussion directe et l&apos;assistant IA.</p>
             <div className="grid courses-grid">
-              {FORMATIONS.map((f) => <CourseCard key={f.slug} f={f} />)}
+              {formations.map((f) => <CourseCard key={f.slug} f={f} />)}
             </div>
           </div>
         </section>
@@ -172,7 +184,7 @@ export default function Page() {
                   <li>Accès au chat communautaire</li>
                   <li>Cours en direct sélectionnés</li>
                 </ul>
-                <a className="btn btn-white" href="/inscription">Choisir ce pack</a>
+                <a className="btn btn-white" href="/choisir">Choisir ce pack</a>
               </article>
               <article className="pack best">
                 <span className="tag">MEILLEUR CHOIX</span>
@@ -188,7 +200,7 @@ export default function Page() {
                   <li>Tous les cours en direct</li>
                   <li>Certificat de fin de formation</li>
                 </ul>
-                <a className="btn btn-gold" href="/inscription">Choisir ce pack</a>
+                <a className="btn btn-gold" href="/choisir">Choisir ce pack</a>
               </article>
               <article className="pack">
                 <p className="pack-kicker">PARCOURS PERSONNALISÉ</p>
@@ -202,7 +214,7 @@ export default function Page() {
                   <li>Ressources des formations choisies</li>
                   <li>Cours en direct concernés</li>
                 </ul>
-                <a className="btn btn-white" href="/inscription">Composer mon parcours</a>
+                <a className="btn btn-white" href="/choisir">Composer mon parcours</a>
               </article>
             </div>
           </div>
@@ -213,7 +225,8 @@ export default function Page() {
           <div className="wrap">
             <p className="kicker">POURQUOI CHOISIR HICFND ACADEMIA ?</p>
             <h2 className="title">Rejoins une communauté d&apos;apprenants ambitieux</h2>
-            <p className="sub">Pas de promesses inventées : des salles réelles,
+            <p className="sub">HICFND signifie {HICFND_SIGNIFICATION}.
+              Pas de promesses inventées : des salles réelles,
               une discussion directe, un certificat vérifiable et un assistant
               IA qui répond à partir des informations publiées.</p>
             <div className="grid pourquoi-grid">
@@ -236,8 +249,8 @@ export default function Page() {
               <h2 className="mission-title">Un apprentissage qui change des vies.</h2>
             </div>
             <div className="mission-nums">
-              <div><b><span data-count="10">10</span></b><span>Formations réelles</span></div>
-              <div><b><span data-count="10">10</span></b><span>Salles dédiées</span></div>
+              <div><b><span data-count={formations.length}>{formations.length}</span></b><span>Formations réelles</span></div>
+              <div><b><span data-count={formations.length}>{formations.length}</span></b><span>Salles dédiées</span></div>
               <div><b><span data-count="2">2</span></b><span>Packs, dont le VIP certifié</span></div>
             </div>
           </div>

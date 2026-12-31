@@ -3,6 +3,7 @@ import { AssistantFloat } from "@/components/assistant-float";
 import { AuthActions } from "@/components/auth-actions";
 import { Motion } from "@/components/motion";
 import { LOGO_ACADEMIA } from "@/lib/logos";
+import { HICFND_SIGNIFICATION } from "@/lib/config";
 
 const PATHS: Record<string, string> = {
   megaphone: "M3 11v3l4 1 2 5h2l-2-5 9 4V5L7 9H3z M18 8a4 4 0 0 1 0 8",
@@ -79,8 +80,10 @@ export function Footer() {
         <div className="foot">
           <div className="foot-brand">
             <Brand />
-            <p>HICFND ACADEMIA est une institution de formation numérique qui accompagne
-              les apprenants vers la maîtrise des compétences du futur.</p>
+            <p>HICFND : {HICFND_SIGNIFICATION}. HICFND ACADEMIA accompagne
+              les apprenants vers la maîtrise des compétences du futur, et de
+              nouvelles formations seront intégrées au fur et à mesure que
+              l&apos;académie évolue.</p>
             <p className="slogan">Apprendre • Évoluer • Construire son avenir</p>
           </div>
           <div><h4>Navigation</h4>
@@ -107,7 +110,9 @@ export function Footer() {
             <p id="newsletter-note" className="newsletter-note">Bientôt disponible — aucun e-mail n&apos;est collecté pour le moment.</p>
             <p>Lomé, Togo</p></div>
         </div>
-        <p className="copy">© HICFND ACADEMIA — Apprendre • Évoluer • Construire son avenir</p>
+        <p className="copy">© HICFND ACADEMIA — Apprendre • Évoluer • Construire son avenir
+          {" · "}<a href="/confidentialite">Politique de confidentialité</a>
+          {" · "}<a href="/conditions">Conditions d&apos;utilisation</a></p>
       </div>
     </footer>
   );

@@ -2,10 +2,10 @@ import { Shell, PageHero, Icon, Brand } from "@/components/ui";
 import { MonEspaceClient } from "@/components/mon-espace-client";
 
 const MENU = [
-  ["laptop", "Tableau de bord", "/mon-espace"], ["book", "Mes formations", "/mon-espace"],
-  ["target", "Ma progression", "/mon-espace"], ["video", "Sessions en direct", "/mon-espace"],
-  ["chat", "Chat communautaire", "/chat"], ["award", "Mes certificats", "/mon-espace"],
-  ["cart", "Mes paiements", "/choisir"], ["spark", "Assistant IA", "/mon-espace"],
+  ["laptop", "Tableau de bord", "/mon-espace"], ["book", "Mes formations", "/formations"],
+  ["target", "Ma progression", "/mon-espace"], ["video", "Sessions en direct", "/chat"],
+  ["chat", "Chat communautaire", "/chat"], ["award", "Vérifier un certificat", "/#certificat"],
+  ["cart", "Mes paiements", "/choisir"], ["spark", "Assistant IA", "/#ressources"],
 ] as const;
 
 export default function Page() {

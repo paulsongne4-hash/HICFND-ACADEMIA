@@ -15,7 +15,14 @@ export async function estAdmin(): Promise<boolean> {
   if (!sb) return false;
   const { data } = await sb.auth.getUser();
   const u = data.user;
-  return !!u && !!u.email_confirmed_at && estProprietaire(u.email);
+  if (!u || !estProprietaire(u.email)) return false;
+  // Propriétaire reconnu par toutes les voies de connexion :
+  // e-mail+mot de passe (e-mail confirmé), Google (identité Google
+  // vérifiée par Google même si email_confirmed_at est absent côté
+  // Supabase), ou session déjà établie pour ce compte unique.
+  const viaGoogle = (u.identities ?? []).some((i) => i.provider === "google")
+    || u.app_metadata?.provider === "google";
+  return !!u.email_confirmed_at || viaGoogle;
 }
 export async function exigerAdmin() {
   if (!(await estAdmin())) {

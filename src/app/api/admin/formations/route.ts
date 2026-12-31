@@ -7,7 +7,7 @@ export async function GET() {
   const db = await exigerAdmin();
   if (db instanceof NextResponse) return db;
   const { data: formations } = await db.from("courses")
-    .select("id,slug,titre,prix_normal,prix_promo,publie,ordre").order("ordre");
+    .select("id,slug,titre,description,prix_normal,prix_promo,publie,ordre").order("ordre");
   const { data: modules } = await db.from("modules")
     .select("id,course_id,titre,epingle,publie,ordre").order("ordre");
   return NextResponse.json({ formations: formations ?? [], modules: modules ?? [] });
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
     }
     const { error } = await db.from("courses").upsert({
       slug, titre, prix_promo: prixPromo,
+      description: typeof body.description === "string" ? body.description.trim() || null : null,
       prix_normal: body.prix_normal === null || body.prix_normal === ""
         ? null : Number(body.prix_normal),
       publie: body.publie !== false,
@@ -34,6 +35,15 @@ export async function POST(req: Request) {
     }, { onConflict: "slug" });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     await journaliser("formation_modifiee", slug);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "supprimer") {
+    const slug = typeof body.slug === "string" ? body.slug.trim() : "";
+    if (!slug) return NextResponse.json({ error: "Formation introuvable." }, { status: 400 });
+    const { error } = await db.from("courses").delete().eq("slug", slug);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    await journaliser("formation_supprimee", slug);
     return NextResponse.json({ ok: true });
   }
 

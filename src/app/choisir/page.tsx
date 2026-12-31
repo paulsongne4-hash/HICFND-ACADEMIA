@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { FORMATIONS } from "@/lib/config";
+import { FORMATIONS as FORMATIONS_CONFIG } from "@/lib/config";
+type FormationChoix = { slug: string; titre: string; prixNormal: number | null; prixPromo: number };
 import { SimplePage } from "@/components/ui";
 import { COURSE_DETAILS } from "@/components/course-visual";
 
@@ -11,6 +12,8 @@ const fmt = (n: number) => n.toLocaleString("fr-FR");
 // paiement SasPay. Aucune reconnexion membre imposée. Les salles s'ouvrent
 // après confirmation du paiement côté serveur, jamais sur le retour page.
 export default function Page() {
+  const [formations, setFormations] = useState<FormationChoix[]>(
+    FORMATIONS_CONFIG.map((f) => ({ ...f })));
   const [sel, setSel] = useState<string[]>([]);
   const [pack, setPack] = useState<"" | "pack-essentiel" | "pack-integral">("");
   const [nom, setNom] = useState("");
@@ -28,9 +31,24 @@ export default function Page() {
   const total = useMemo(() => {
     if (pack === "pack-essentiel") return 60000;
     if (pack === "pack-integral") return 150000;
-    return FORMATIONS.filter((f) => sel.includes(f.slug))
+    return formations.filter((f) => sel.includes(f.slug))
       .reduce((s, f) => s + f.prixPromo, 0);
-  }, [sel, pack]);
+  }, [sel, pack, formations]);
+
+  // Catalogue évolutif (base) + présélection depuis les cartes formations.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const pre = params.get("formation");
+    if (pre) setSel([pre]);
+    fetch("/api/public", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.formations) && d.formations.length) {
+          setFormations(d.formations);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   // Pré-remplissage doux si déjà connecté (jamais obligatoire).
   useEffect(() => {
@@ -151,7 +169,7 @@ export default function Page() {
         </label>
 
         <h2 style={{ marginTop: 34 }}>Ou composez votre parcours à la carte</h2>
-        {FORMATIONS.map((f) => (
+        {formations.map((f) => (
           <label key={f.slug} className={"choice" + (sel.includes(f.slug) ? " sel" : "")}>
             <input type="checkbox" checked={sel.includes(f.slug)} onChange={() => toggle(f.slug)} />
             <span className="grow"><b>{f.titre}</b>

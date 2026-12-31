@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 
-// Header : « Se connecter » toujours visible quand non connecté,
-// « Mon espace » + Déconnexion quand connecté (session Supabase ou code).
+// Header discret (règle 2026-12-31) : pas de bouton connexion/inscription
+// bien visible ; petit « Mon espace » uniquement quand connecté.
 export function AuthActions() {
   const [connecte, setConnecte] = useState<boolean | null>(null);
   useEffect(() => {
@@ -27,20 +27,18 @@ export function AuthActions() {
     window.location.href = "/";
   }
 
+  // Header professionnel : aucun gros bouton connexion/inscription.
+  // Non connecté : rien dans le header (liens discrets sous les CTA du
+  // hero et dans le footer). Connecté : petit accès Mon espace.
   if (connecte) {
     return (
-      <div className="header-actions">
+      <div className="header-actions header-actions-discret">
         <a className="login-link" href="/mon-espace">Mon espace</a>
-        <button type="button" className="btn btn-navy btn-sm" onClick={deconnexion}>
+        <button type="button" className="login-link btn-link" onClick={deconnexion}>
           Déconnexion
         </button>
       </div>
     );
   }
-  return (
-    <div className="header-actions">
-      <a className="login-link" href="/connexion">Se connecter</a>
-      <a className="btn btn-navy btn-sm" href="/inscription">Rejoindre l&apos;académie</a>
-    </div>
-  );
+  return null;
 }

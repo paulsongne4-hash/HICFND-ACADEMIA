@@ -1,4 +1,7 @@
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "paulsongne4@gmail.com";
+// Signification officielle donnée par le fondateur (2026-12-31).
+export const HICFND_SIGNIFICATION =
+  "Haute Institut de Commerce, de Formation Numérique et Digital";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "";
 
 export const PACKS = [

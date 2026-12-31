@@ -133,8 +133,8 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
     e.preventDefault(); setMsg("");
     if (nom.trim().length < 2) return setMsg("Entrez votre nom complet.");
     if (!email.includes("@")) return setMsg("Entrez une adresse e-mail valide.");
-    if (telephone.trim().length < 8) return setMsg("Entrez votre numéro de téléphone (WhatsApp).");
-    if (!ville.trim()) return setMsg("Entrez votre ville.");
+    // Parcours minimal : nom, e-mail et mot de passe suffisent.
+    // Téléphone et ville sont optionnels, complétables plus tard.
     if (password.length < 8) return setMsg("Mot de passe : 8 caractères minimum.");
     if (password !== password2) return setMsg("Les deux mots de passe ne correspondent pas.");
     if (!conditions) return setMsg("Cochez l'acceptation des conditions pour continuer.");
@@ -339,7 +339,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
           <label>Adresse e-mail</label>
           <input type="email" autoComplete="email" placeholder="vous@exemple.com"
             value={email} onChange={(e) => setEmail(e.target.value)} />
-          <label>Téléphone (WhatsApp)</label>
+          <label>Téléphone (WhatsApp) — optionnel</label>
           <input type="tel" autoComplete="tel" placeholder="+228 90 00 00 00"
             value={telephone} onChange={(e) => setTelephone(e.target.value)} />
           <div className="form-grid">
@@ -349,7 +349,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
                 onChange={(e) => setPays(e.target.value)} />
             </div>
             <div>
-              <label>Ville</label>
+              <label>Ville — optionnel</label>
               <input autoComplete="address-level2" placeholder="Lomé"
                 value={ville} onChange={(e) => setVille(e.target.value)} />
             </div>

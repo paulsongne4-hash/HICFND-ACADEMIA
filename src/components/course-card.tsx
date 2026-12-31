@@ -15,7 +15,7 @@ export function CourseCard({ f }: { f: Formation }) {
       </div>
       <div className="body">
         <h3>{f.titre}</h3>
-        <p>{d?.desc}</p>
+        <p>{d?.desc ?? "Formation pratique de HICFND ACADEMIA, avec sa salle dédiée, sa discussion directe et l'assistant IA."}</p>
         {d && (
           <ul className="course-points">
             {d.points.map((p) => <li key={p}>{p}</li>)}
@@ -30,7 +30,7 @@ export function CourseCard({ f }: { f: Formation }) {
           </div>
           <span className="price-note">Salle dédiée incluse</span>
         </div>
-        <a className="btn btn-navy course-cta" href="/inscription">
+        <a className="btn btn-navy course-cta" href={`/choisir?formation=${f.slug}`}>
           Rejoindre cette formation
         </a>
       </div>

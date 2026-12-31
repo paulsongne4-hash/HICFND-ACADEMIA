@@ -11,7 +11,7 @@ const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700
 export const metadata = {
   icons: { icon: LOGO_ACADEMIA, apple: LOGO_ACADEMIA },
   title: "HICFND ACADEMIA — Apprendre, évoluer, construire son avenir",
-  description: "Académie de formation dédiée aux compétences numériques, à l'intelligence artificielle, au marketing digital et aux opportunités du monde connecté.",
+  description: "HICFND : Haute Institut de Commerce, de Formation Numérique et Digital. Académie de formation dédiée aux compétences numériques, à l'intelligence artificielle, au marketing digital et aux opportunités du monde connecté.",
 };
 
 

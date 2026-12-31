@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { FORMATIONS, PACKS } from "./config";
+import { PACKS } from "./config";
+import { formationsPubliees } from "./formations-server";
 import { ouvrirSelection, type Selection } from "./inscriptions";
 import { supabaseAdmin } from "./supabase-server";
 
@@ -16,7 +17,7 @@ export type Acheteur = {
   pays: string; ville: string; password?: string;
 };
 
-export function validerSelection(coursesBrut: unknown, packBrut: unknown) {
+export async function validerSelection(coursesBrut: unknown, packBrut: unknown) {
   const packSlug = typeof packBrut === "string" && packBrut ? packBrut : null;
   if (packSlug) {
     const pack = PACKS.find((p) => p.slug === packSlug);
@@ -29,7 +30,8 @@ export function validerSelection(coursesBrut: unknown, packBrut: unknown) {
   const slugs = Array.isArray(coursesBrut)
     ? [...new Set(coursesBrut.filter((c): c is string => typeof c === "string"))]
     : [];
-  const choisies = FORMATIONS.filter((f) => slugs.includes(f.slug));
+  const catalogue = await formationsPubliees();
+  const choisies = catalogue.filter((f) => slugs.includes(f.slug));
   if (!choisies.length || choisies.length !== slugs.length) return null;
   return {
     courses: choisies.map((f) => f.slug), pack: null as string | null,
@@ -142,7 +144,7 @@ export async function compteAcheteur(db: Db, a: Acheteur): Promise<CompteAcheteu
 
 export async function creerCommandeInvite(
   db: Db, acheteur: Acheteur,
-  selection: NonNullable<ReturnType<typeof validerSelection>>,
+  selection: NonNullable<Awaited<ReturnType<typeof validerSelection>>>,
 ) {
   const compte = await compteAcheteur(db, acheteur);
   if ("erreur" in compte) return compte;

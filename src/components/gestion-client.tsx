@@ -1,14 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { FORMATIONS, PACKS } from "@/lib/config";
+import { PACKS } from "@/lib/config";
 
 type Membre = { id: string; nom: string; email?: string; telephone?: string;
   statut: string; certifie: boolean; vip: boolean; formations: number };
 type Commande = { id: string; membre: string; montant: number; statut: string;
   reference?: string; created_at: string };
-type Formation = { id: string; slug: string; titre: string;
+type Formation = { id: string; slug: string; titre: string; description?: string | null;
   prix_normal: number | null; prix_promo: number; publie: boolean; ordre: number };
 type Module = { id: string; titre: string; epingle: boolean };
+type Certificat = { id: string; numero: string; membre: string;
+  formation: string; statut: string; created_at: string };
 type Journal = { id: string; action: string; detail?: string; created_at: string };
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
@@ -21,6 +23,9 @@ export function GestionClient() {
   const [formations, setFormations] = useState<Formation[]>([]);
   const [modules, setModules] = useState<Module[]>([]);
   const [journal, setJournal] = useState<Journal[]>([]);
+  const [certificats, setCertificats] = useState<Certificat[]>([]);
+  const [nvTitre, setNvTitre] = useState(""); const [nvSlug, setNvSlug] = useState("");
+  const [nvPrixNormal, setNvPrixNormal] = useState(""); const [nvPrixPromo, setNvPrixPromo] = useState("");
   const [msg, setMsg] = useState("");
   const [codeGenere, setCodeGenere] = useState("");
   const [nom, setNom] = useState(""); const [email, setEmail] = useState("");
@@ -31,17 +36,20 @@ export function GestionClient() {
   const [contenuTexte, setContenuTexte] = useState("");
   const [epingle, setEpingle] = useState(false);
   const [prix, setPrix] = useState<Record<string, string>>({});
+  const [edition, setEdition] = useState<Record<string, { titre: string; description: string }>>({});
 
   const charger = useCallback(async () => {
     const r = await fetch("/api/admin/membres", { cache: "no-store" });
     if (!r.ok) { setAutorise(false); return; }
     setAutorise(true);
     setMembres((await r.json()).membres ?? []);
-    const [c, f, j] = await Promise.all([
+    const [c, f, j, cert] = await Promise.all([
       fetch("/api/admin/abonnes-paiements", { cache: "no-store" }).then((x) => x.json()).catch(() => ({})),
       fetch("/api/admin/formations", { cache: "no-store" }).then((x) => x.json()).catch(() => ({})),
       fetch("/api/admin/journal", { cache: "no-store" }).then((x) => x.json()).catch(() => ({})),
+      fetch("/api/admin/certificats", { cache: "no-store" }).then((x) => x.json()).catch(() => ({})),
     ]);
+    setCertificats(cert.certificats ?? []);
     setCommandes(c.commandes ?? []); setTotalPaye(c.totalPaye ?? 0);
     setFormations(f.formations ?? []); setModules(f.modules ?? []);
     setJournal(j.journal ?? []);
@@ -68,12 +76,48 @@ export function GestionClient() {
     }
   }
   async function sauverFormation(f: Formation) {
+    const ed = edition[f.slug];
     const d = await poster("/api/admin/formations", {
-      action: "formation", slug: f.slug, titre: f.titre,
+      action: "formation", slug: f.slug,
+      titre: ed?.titre?.trim() || f.titre,
+      description: ed?.description ?? f.description ?? "",
       prix_normal: f.prix_normal, ordre: f.ordre, publie: f.publie,
       prix_promo: Number(prix[f.slug] ?? f.prix_promo),
     });
-    if (d) { setMsg(`Prix de ${f.titre} enregistré.`); charger(); }
+    if (d) { setMsg(`Formation « ${ed?.titre?.trim() || f.titre} » enregistrée.`); charger(); }
+  }
+  async function supprimerFormation(f: Formation) {
+    if (!window.confirm(`Supprimer définitivement « ${f.titre} », sa salle et ses contenus ? Les inscriptions à cette formation seront retirées.`)) return;
+    const d = await poster("/api/admin/formations", { action: "supprimer", slug: f.slug });
+    if (d) { setMsg(`Formation « ${f.titre} » supprimée.`); charger(); }
+  }
+  async function ajouterFormation(e: React.FormEvent) {
+    e.preventDefault();
+    const slug = (nvSlug.trim() || nvTitre.trim()).toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const d = await poster("/api/admin/formations", {
+      action: "formation", slug, titre: nvTitre.trim(),
+      prix_normal: nvPrixNormal ? Number(nvPrixNormal) : null,
+      prix_promo: Number(nvPrixPromo), publie: true,
+      ordre: formations.length + 1,
+    });
+    if (d) {
+      setMsg(`Formation « ${nvTitre.trim()} » ajoutée et publiée : elle apparaît au catalogue, à la page de choix et sa salle est ouverte.`);
+      setNvTitre(""); setNvSlug(""); setNvPrixNormal(""); setNvPrixPromo("");
+      charger();
+    }
+  }
+  async function basculerPublie(f: Formation) {
+    const d = await poster("/api/admin/formations", {
+      action: "formation", slug: f.slug, titre: f.titre,
+      prix_normal: f.prix_normal, prix_promo: f.prix_promo,
+      ordre: f.ordre, publie: !f.publie,
+    });
+    if (d) { setMsg(f.publie ? `${f.titre} masquée du catalogue.` : `${f.titre} publiée au catalogue.`); charger(); }
+  }
+  async function actionCertificat(id: string, action: string) {
+    if (await poster("/api/admin/certificats", { id, action })) { setMsg("Fait."); charger(); }
   }
   async function publierContenu(e: React.FormEvent) {
     e.preventDefault();
@@ -142,7 +186,7 @@ export function GestionClient() {
             {PACKS.map((p) => <option key={p.slug} value={p.slug}>{p.nom} — {fmt(p.prix)} FCFA</option>)}
           </select>
           <label>Formations incluses</label>
-          {FORMATIONS.map((f) => (
+          {formations.map((f) => (
             <label key={f.slug} className="check-row">
               <input type="checkbox" checked={sel.includes(f.slug)}
                 onChange={() => setSel((p) => p.includes(f.slug)
@@ -169,15 +213,46 @@ export function GestionClient() {
 
       <section className="panel">
         <h2>Formations et prix</h2>
+        <p className="note">Ajoutez une nouvelle formation : elle apparaît
+          immédiatement au catalogue, à la page de choix/paiement et sa salle
+          s&apos;ouvre. Les membres VIP y accèdent gratuitement.</p>
+        <form onSubmit={ajouterFormation}>
+          <label>Titre de la nouvelle formation</label>
+          <input value={nvTitre} onChange={(e) => setNvTitre(e.target.value)}
+            placeholder="Ex. Montage vidéo avec Premiere Pro" required />
+          <label>Identifiant URL (optionnel, généré depuis le titre)</label>
+          <input value={nvSlug} onChange={(e) => setNvSlug(e.target.value)}
+            placeholder="ex. premiere-pro" />
+          <label>Prix normal FCFA (optionnel, barré)</label>
+          <input inputMode="numeric" value={nvPrixNormal}
+            onChange={(e) => setNvPrixNormal(e.target.value)} placeholder="Ex. 20000" />
+          <label>Prix promo FCFA</label>
+          <input inputMode="numeric" value={nvPrixPromo}
+            onChange={(e) => setNvPrixPromo(e.target.value)} placeholder="Ex. 15000" required />
+          <button className="btn btn-gold" type="submit">Ajouter et publier la formation</button>
+        </form>
+        <h3 style={{ marginTop: 28 }}>Catalogue actuel</h3>
         {formations.map((f) => (
           <div key={f.slug} className="admin-row">
             <span className="grow"><b>{f.titre}</b>
               <small>{f.publie ? "Publiée" : "Masquée"} · prix normal {f.prix_normal ? fmt(f.prix_normal) + " FCFA" : "à configurer"}</small></span>
+            <input aria-label={`Titre ${f.titre}`}
+              value={edition[f.slug]?.titre ?? f.titre}
+              onChange={(e) => setEdition((p) => ({ ...p, [f.slug]: { titre: e.target.value, description: p[f.slug]?.description ?? f.description ?? "" } }))} />
+            <input aria-label={`Description ${f.titre}`} placeholder="Description courte"
+              value={edition[f.slug]?.description ?? f.description ?? ""}
+              onChange={(e) => setEdition((p) => ({ ...p, [f.slug]: { titre: p[f.slug]?.titre ?? f.titre, description: e.target.value } }))} />
             <input inputMode="numeric" aria-label={`Prix promo ${f.titre}`}
               value={prix[f.slug] ?? String(f.prix_promo)}
               onChange={(e) => setPrix((p) => ({ ...p, [f.slug]: e.target.value }))} />
             <button type="button" className="btn btn-navy btn-sm" style={{ width: "auto" }}
               onClick={() => sauverFormation(f)}>Enregistrer</button>
+            <button type="button" className="btn btn-white btn-sm" style={{ width: "auto" }}
+              onClick={() => basculerPublie(f)}>{f.publie ? "Masquer" : "Publier"}</button>
+            <a className="btn btn-white btn-sm" style={{ width: "auto" }}
+              href={`/salles/${f.slug}`}>Entrer dans la salle</a>
+            <button type="button" className="btn btn-white btn-sm" style={{ width: "auto" }}
+              onClick={() => supprimerFormation(f)}>Supprimer</button>
           </div>
         ))}
       </section>
@@ -210,6 +285,28 @@ export function GestionClient() {
                 }}>{m.epingle ? "Désépingler" : "Épingler"}</button>
             </li>))}
         </ul>}
+      </section>
+
+      <section className="panel">
+        <h2>Certificats émis ({certificats.length})</h2>
+        {certificats.length ? (
+          <div className="table-wrap"><table className="admin-table">
+            <thead><tr><th>Numéro</th><th>Membre</th><th>Formation</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>{certificats.map((c) => (
+              <tr key={c.id}>
+                <td>{c.numero}</td><td>{c.membre}</td><td>{c.formation}</td>
+                <td>{c.statut === "valide" ? "Valide" : "Révoqué"}</td>
+                <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
+                <td className="admin-actions">
+                  <button type="button"
+                    onClick={() => actionCertificat(c.id, c.statut === "valide" ? "revoquer" : "retablir")}>
+                    {c.statut === "valide" ? "Révoquer" : "Rétablir"}</button>
+                </td>
+              </tr>))}</tbody>
+          </table></div>
+        ) : <p className="note">Aucun certificat émis pour le moment.</p>}
+        <p className="note"><a href="/chat"><b>Ouvrir le chat des membres</b></a> ·
+          {" "}<a href="/mon-espace"><b>Mon espace (toutes les salles)</b></a></p>
       </section>
 
       <section className="panel">

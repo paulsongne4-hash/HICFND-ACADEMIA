@@ -1090,3 +1090,22 @@ footer.site .brand{flex-direction:row;align-items:center}
   .stats-band .adv .ic svg{width:26px;height:26px}
 }
 @media(max-width:560px){.stats-band .adv b{font-size:16px;letter-spacing:0}}
+
+/* Chat des membres */
+button.chan{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;font:inherit}
+.chat-msgs{display:grid;gap:10px;margin:16px 0;max-height:520px;overflow:auto}
+.chat-msg{background:#fff;border:1px solid #e7ddc4;border-radius:14px;padding:10px 14px;margin:0}
+.chat-msg small{color:#7a6a45}
+.chat-form{display:flex;gap:10px}
+.chat-form input{flex:1}
+.video-progress{height:8px;background:#efe6cf;border-radius:99px;overflow:hidden;margin-top:10px}
+.video-progress>div{height:100%;background:linear-gradient(90deg,#b98a1d,#e3c565);transition:width .3s}
+.video-overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,22,51,.28);border:0;cursor:pointer}
+.video-overlay span{background:#071633;color:#fff;border-radius:99px;padding:14px 26px;font-weight:700;font-size:1.05rem;box-shadow:0 12px 30px rgba(7,22,51,.35)}
+.video-panel{position:relative}
+
+.hero-auth-discret{font-size:.92rem;color:#5b6b8c;margin:14px 0 0}
+.hero-auth-discret a{color:#7c5e14;font-weight:700;text-decoration:none}
+.hero-auth-discret a:hover{text-decoration:underline}
+.header-actions-discret{gap:14px}
+.btn-link{background:none;border:0;cursor:pointer;font:inherit;padding:0}
