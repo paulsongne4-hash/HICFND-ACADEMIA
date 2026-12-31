@@ -525,7 +525,7 @@ export function GestionClient() {
                 </tr>))}</tbody>
             </table></div>
           ) : <p className="note">Aucun certificat émis pour le moment.</p>}
-          <p className="note"><a href="/chat"><b>Ouvrir le chat des membres</b></a> ·
+          <p className="note"><a href="/chat"><b>Ouvrir le chat universel</b></a> ·
             {" "}<a href="/mon-espace"><b>Mon espace (toutes les salles)</b></a></p>
         </section>
       )}

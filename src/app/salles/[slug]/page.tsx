@@ -141,7 +141,7 @@ export default async function Page({
                 <p className="note">
                   Les premiers cours et annonces de cette formation arrivent
                   bientôt ici. En attendant, posez vos questions dans le{" "}
-                  <a href="/chat"><b>chat des membres</b></a> ou à
+                  <a href="/chat"><b>chat universel</b></a> ou à
                   l&apos;assistant IA en bas à droite.
                 </p>
               </section>
@@ -170,7 +170,7 @@ export default async function Page({
               <h2>Discussion</h2>
               <p className="note">
                 Échangez avec l&apos;administration et les membres dans le{" "}
-                <a href="/chat"><b>chat des membres</b></a>, ou posez votre
+                <a href="/chat"><b>chat universel</b></a>, ou posez votre
                 question à l&apos;assistant IA en bas à droite de l&apos;écran.
               </p>
             </section>

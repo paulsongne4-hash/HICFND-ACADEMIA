@@ -33,7 +33,7 @@ export default function Page() {
             votre compte. Nous n&apos;accédons à aucun autre contenu de votre
             compte Google (ni e-mails, ni fichiers, ni contacts).</li>
           <li><b>Formations et salles :</b> formations achetées ou incluses,
-            progression, messages publiés dans le chat des membres et les
+            progression, messages publiés dans le chat universel et les
             discussions de vos salles.</li>
           <li><b>Paiements :</b> les paiements sont traités par SasPay
             (mobile money et carte bancaire). <b>Aucune donnée bancaire
@@ -69,7 +69,7 @@ export default function Page() {
         <p>
           Vous pouvez demander l&apos;accès à vos données, leur correction ou
           leur suppression en contactant l&apos;administration depuis la
-          discussion de votre salle, le chat des membres, ou via la section
+          discussion de votre salle, le chat universel, ou via la section
           Contact de ce site. Nous répondons dans un délai raisonnable.
           La suppression du compte entraîne la fermeture de l&apos;accès aux
           salles ; les certificats déjà émis peuvent être révoqués sur demande.

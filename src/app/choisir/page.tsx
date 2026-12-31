@@ -159,7 +159,7 @@ export default function Page() {
           <input type="radio" name="pack" checked={pack === "pack-essentiel"}
             onChange={() => { setPack("pack-essentiel"); setSel([]); }} />
           <span className="grow"><b>Pack essentiel</b>
-            <small>Formations principales, salles essentielles, chat communautaire</small></span>
+            <small>Formations principales, salles essentielles, chat universel</small></span>
           <span className="amt">60 000 FCFA</span>
         </label>
         <label className={"choice" + (pack === "pack-integral" ? " sel" : "")}>

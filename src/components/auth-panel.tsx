@@ -380,8 +380,7 @@ export function AuthPanel({ mode }: { mode: "inscription" | "connexion" }) {
               membre et j&apos;arrive directement sur mon profil, puis je
               choisis mes formations quand je le souhaite. Chaque formation
               achetée ouvre uniquement sa salle correspondante, et le chat
-              communautaire s&apos;ouvre dès ma première formation payée, mon
-              pack ou mon inscription directe incluse.</span>
+              universel s&apos;ouvre dès mon inscription.</span>
           </label>
           <p className="auth-legal-links">
             <a href="/conditions">Conditions d&apos;utilisation</a> · <a href="/confidentialite">Politique de confidentialité</a>

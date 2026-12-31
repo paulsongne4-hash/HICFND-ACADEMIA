@@ -156,7 +156,7 @@ export function CourseDetailClient({
             <div className="detail-packs">
               <a className="detail-pack" href={moi?.estAdmin ? "/gestion" : "/choisir"}>
                 <b>Pack essentiel — 60 000 FCFA</b>
-                <span>Les formations principales de l&apos;académie, salles essentielles et chat communautaire</span>
+                <span>Les formations principales de l&apos;académie, salles essentielles et chat universel</span>
               </a>
               <a className="detail-pack vip" href={moi?.estAdmin ? "/gestion" : "/choisir"}>
                 <b>♛ Pack intégral — membre VIP certifié · 150 000 FCFA</b>
