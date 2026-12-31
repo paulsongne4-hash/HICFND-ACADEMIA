@@ -61,10 +61,10 @@ export function Header() {
     <header className="site">
       <div className="header-in">
         <Brand />
-        <nav className="main">
+        <nav className="main" aria-label="Navigation principale">
           <a href="/">Accueil</a><a href="/formations">Formations</a>
-          <a href="/#formules">Programmes</a><a href="/#academie">Académie</a>
-          <a href="/#parcours">Comment ça marche</a><a href="/#contact">Contact</a>
+          <a href="/#apropos">À propos</a><a href="/#ressources">Ressources</a>
+          <a href="/#temoignages">Témoignages</a><a href="/#contact">Contact</a>
         </nav>
         <AuthActions />
       </div>
@@ -83,11 +83,11 @@ export function Footer() {
               les apprenants vers la maîtrise des compétences du futur.</p>
             <p className="slogan">Apprendre • Évoluer • Construire son avenir</p>
           </div>
-          <div><h4>Liens rapides</h4>
+          <div><h4>Navigation</h4>
             <a href="/">Accueil</a><a href="/formations">Formations</a>
             <a href="/#formules">Programmes</a><a href="/#parcours">Comment ça marche</a>
             <a href="/#academie">Notre académie</a></div>
-          <div><h4>Formations populaires</h4>
+          <div><h4>Catégories</h4>
             <a href="/formations">Marketing digital</a><a href="/formations">Maîtrise de l&apos;IA</a>
             <a href="/formations">Création de vidéos IA</a><a href="/formations">E-commerce &amp; Import</a>
             <a href="/formations">Réseaux sociaux</a></div>
@@ -95,9 +95,16 @@ export function Footer() {
             <a href="/#parcours">Comment ça marche</a><a href="/mon-espace">Mon espace</a>
             <a href="/chat">Chat des membres</a><a href="/inscription">S&apos;inscrire</a>
             <a href="/connexion">Se connecter</a></div>
-          <div><h4>Contact</h4>
-            <p>Les coordonnées officielles de l&apos;académie seront publiées ici par
-              l&apos;administration.</p>
+          <div><h4>Restez informé</h4>
+            <p>La newsletter arrive bientôt. En attendant, créez votre compte
+              pour être informé des nouvelles formations.</p>
+            <div className="newsletter">
+              <label className="sr-only" htmlFor="newsletter-email">Votre e-mail</label>
+              <input id="newsletter-email" type="email" placeholder="Votre e-mail"
+                disabled aria-describedby="newsletter-note" />
+              <button type="button" disabled aria-label="Newsletter bientôt disponible">→</button>
+            </div>
+            <p id="newsletter-note" className="newsletter-note">Bientôt disponible — aucun e-mail n&apos;est collecté pour le moment.</p>
             <p>Lomé, Togo</p></div>
         </div>
         <p className="copy">© HICFND ACADEMIA — Apprendre • Évoluer • Construire son avenir</p>

@@ -2,176 +2,162 @@ import { FORMATIONS } from "@/lib/config";
 import { Shell, Icon } from "@/components/ui";
 import { CourseCard } from "@/components/course-card";
 import { CertVerify } from "@/components/cert-verify";
-import { HeroMotion } from "@/components/hero-motion";
+import { PresentationVideo, WatchVideoButton } from "@/components/presentation-video";
 import { LOGO_ACADEMIA } from "@/lib/logos";
 
 const FAQ = [
   ["Comment rejoindre l'académie ?", "Inscrivez-vous d'abord avec toutes vos informations, validez le code reçu par e-mail, puis choisissez vos formations ou un pack. Si l'administration vous a inscrit directement, utilisez le code d'accès qu'elle vous a envoyé."],
-  ["Comment payer ma formation ?", "Paiement sécurisé SasPay (mobile money Mixx, Moov Money, Togocel Money et carte bancaire). Vos salles s'ouvrent après confirmation du paiement."],
+  ["Comment payer ma formation ?", "Paiement sécurisé SasPay (mobile money Mixx, Moov Money, Togocel Money et carte bancaire). Tout le monde peut payer, même sans être déjà membre : votre compte est créé ou relié automatiquement, et vos salles s'ouvrent après confirmation du paiement."],
   ["Comment accéder à mes cours ?", "Chaque formation achetée ouvre uniquement sa propre salle dans votre espace membre : cours, ressources, discussion directe avec l'administration et assistant IA."],
   ["Puis-je acheter plusieurs formations ?", "Oui. Composez votre parcours personnalisé à la carte, le total est calculé automatiquement, ou choisissez le Pack essentiel (60 000 FCFA) ou le Pack intégral VIP (150 000 FCFA, toutes les formations actuelles et futures)."],
   ["Y a-t-il des cours en direct ?", "Oui, principalement sur Google Meet. Les sessions sont annoncées dans vos salles et les liens sont réservés aux membres autorisés."],
   ["Comment obtenir mon certificat ?", "Terminez les leçons de votre formation puis réussissez l'examen de fin de formation (5 questions). Votre certificat porte un numéro unique, vérifiable publiquement ci-dessous."],
   ["Puis-je suivre les formations sur mon téléphone ?", "Oui, l'académie est pensée mobile d'abord : Android, iPhone, tablette et ordinateur, même avec une connexion limitée."],
-  ["Comment contacter l'équipe pédagogique ?", "Directement dans la discussion de chacune de vos salles, dans le chat communautaire, ou via l'assistant IA intégré. Les coordonnées officielles sont publiées par l'administration dans le pied de page."],
+  ["Comment contacter l'équipe pédagogique ?", "Directement dans la discussion de chacune de vos salles, dans le chat communautaire, ou via l'assistant IA intégré."],
 ] as const;
 
+// Domaines réels du catalogue (jamais les catégories inventées des maquettes).
 const DOMAINES = [
-  ["megaphone", "Marketing Digital", "Développez votre présence et attirez plus de clients."],
-  ["cpu", "Intelligence Artificielle", "Maîtrisez l'IA et boostez votre productivité."],
-  ["video", "Création de Vidéos IA", "Créez des vidéos captivantes avec l'intelligence artificielle."],
-  ["image", "Création d'Affiches IA", "Des visuels professionnels en quelques clics."],
-  ["cart", "E-commerce & Import", "Apprenez à importer et vendre des produits rentables."],
-  ["share", "Réseaux Sociaux", "Facebook, Instagram, TikTok et plus encore."],
-  ["pen", "Création de Contenu", "Devenez créateur de contenu influent."],
-  ["grad", "Vente de Formations", "Créez et vendez vos propres formations en ligne."],
-  ["tools", "Outils & Productivité", "Maîtrisez les meilleurs outils numériques."],
-  ["plus", "Et bien plus encore…", "De nouvelles formations chaque mois."],
+  ["megaphone", "Marketing Digital", "Attirer des clients et vendre avec méthode : stratégie, publicité et tunnel de vente.", "/formations"],
+  ["cpu", "Intelligence Artificielle", "Maîtriser l'IA au quotidien pour produire plus vite et mieux.", "/formations"],
+  ["video", "Vidéos IA", "Créer des vidéos captivantes avec l'intelligence artificielle.", "/formations"],
+  ["image", "Affiches IA", "Des visuels professionnels en quelques clics, prêts à publier.", "/formations"],
+  ["cart", "E-commerce & Import Chine", "Commander sur Pinduoduo et 1688, éviter les erreurs et les arnaques, recevoir au Togo.", "/formations"],
+  ["share", "Réseaux Sociaux", "Facebook, Instagram et TikTok pour développer votre audience et vos ventes.", "/formations"],
+  ["grad", "Vente de Formations", "Créer et vendre vos propres formations en ligne.", "/formations"],
+  ["tools", "CapCut & Outils", "Montage vidéo CapCut et outils numériques essentiels.", "/formations"],
 ] as const;
 
 const ETAPES = [
   ["pen", "Inscrivez-vous", "Créez votre compte en quelques minutes."],
   ["layers", "Choisissez votre formule", "Pack ou parcours personnalisé."],
-  ["shield", "Effectuez votre paiement", "Paiement sécurisé et rapide."],
-  ["book", "Accédez à vos formations", "Vos salles s'ouvrent automatiquement."],
+  ["shield", "Effectuez votre paiement", "Paiement sécurisé SasPay, mobile money et carte."],
+  ["book", "Accédez à vos formations", "Vos salles s'ouvrent après confirmation."],
   ["target", "Apprenez et progressez", "À votre rythme, avec accompagnement."],
-  ["award", "Obtenez votre certificat", "Validez vos compétences et boostez votre avenir."],
+  ["award", "Obtenez votre certificat", "Numéro unique, vérifiable publiquement."],
 ] as const;
 
-function HeroArt() {
-  // Vrai logo officiel fourni (jamais redessiné) : il s'affiche, se décolle
-  // doucement en 3D, des éclats dorés se dispersent et révèlent ce que fait
-  // l'institut et ses types de formations.
-  const eclats = Array.from({ length: 18 }, (_, i) => i);
-  const domaines = ["Marketing digital", "Intelligence artificielle",
-    "Vidéos IA", "Affiches IA", "E-commerce & import", "Réseaux sociaux",
-    "Vente de formations", "CapCut"];
+const POURQUOI = [
+  ["book", "Une salle par formation", "Chaque formation achetée ouvre sa propre salle : cours, ressources, exercices et annonces, protégés côté serveur."],
+  ["chat", "Discussion directe", "Posez vos questions dans votre salle et échangez dans le chat communautaire des membres actifs."],
+  ["spark", "Assistant IA intégré", "Il répond à partir des informations publiées de l'académie, même quand l'équipe n'est pas en ligne."],
+  ["award", "Certificat vérifiable", "Examen de fin de formation, certificat à numéro unique, authenticité vérifiable par tous."],
+] as const;
+
+function Laurels({ className = "" }: { className?: string }) {
   return (
-    <div className="hero-logo-scene">
-      <span className="hero-halo" aria-hidden="true" />
-      {eclats.map((i) => (
-        <span key={i} className="eclat" aria-hidden="true"
-          style={{ "--i": i } as React.CSSProperties} />
+    <svg className={`laurels ${className}`} viewBox="0 0 120 200" fill="none"
+      stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+      <path d="M58 196C30 160 18 104 30 40" opacity=".65" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path key={i} d={`M${52 - i * 3} ${176 - i * 26}c-20-2-32-14-36-34 18 2 32 13 36 34z`}
+          fill="currentColor" stroke="none" opacity={0.92 - i * 0.09} />
       ))}
-      <div className="hero-logo-card">
-        <img src={LOGO_ACADEMIA} alt="Logo officiel HICFND ACADEMIA"
-          width={300} height={300} />
-        <span className="hero-logo-shine" aria-hidden="true" />
-      </div>
-      <div className="hero-definition">
-        <b>HICFND ACADEMIA</b>
-        <p>Institution de formation aux compétences numériques :
-          apprendre, évoluer et construire son avenir.</p>
-        <div className="hero-chips">
-          {domaines.map((d) => <span key={d}>{d}</span>)}
-        </div>
-      </div>
-    </div>
+    </svg>
   );
 }
+
 
 export default function Page() {
   return (
     <Shell>
       <main>
-        <section className="hero">
-          {/* Typographie géante décorative derrière le médaillon logo :
-              slogan officiel, révélé au scroll (GSAP scrub, voir hero-motion). */}
-          <div className="hero-giant" aria-hidden="true">
-            <span>APPRENDRE</span><span>ÉVOLUER</span><span>CONSTRUIRE</span>
-          </div>
-          <span className="hero-glow" aria-hidden="true" />
-          <span className="hero-progress" aria-hidden="true" />
+        {/* ===== Hero maquette sombre/clair ===== */}
+        <section className="hero hero-blanc">
           <div className="hero-in">
             <div className="hero-copy">
               <span className="badge">BIENVENUE CHEZ HICFND ACADEMIA</span>
               <h1 className="hero-title">
-                <span className="hero-line">APPRENEZ AUJOURD&apos;HUI.</span>
-                <span className="hero-line">MAÎTRISEZ LE NUMÉRIQUE.</span>
-                <span className="hero-line gold">CONSTRUISEZ VOTRE AVENIR.</span>
+                <span className="hero-line">APPRENDRE.</span>
+                <span className="hero-line gold">ÉVOLUER.</span>
+                <span className="hero-line">CONSTRUIRE</span>
+                <span className="hero-line">SON AVENIR.</span>
               </h1>
               <p className="lead">
-                HICFND ACADEMIA est une institution de formation tournée vers l&apos;avenir.
-                Nous vous accompagnons dans l&apos;acquisition de compétences pratiques et
-                stratégiques pour réussir dans le monde numérique.
+                HICFND ACADEMIA est la plateforme de formation en ligne qui
+                t&apos;accompagne à chaque étape de ton développement
+                personnel et professionnel.
               </p>
               <div className="hero-cta">
-                <a className="btn btn-navy" href="/formations">Découvrir nos formations</a>
-                <a className="btn btn-white" href="/inscription">Rejoindre l&apos;académie</a>
+                <a className="btn btn-gold" href="/formations">
+                  Découvrir les formations <span aria-hidden="true">→</span>
+                </a>
+                <WatchVideoButton />
               </div>
               <div className="hero-points">
-                <span><Icon name="shield" size={18} /> Paiement sécurisé</span>
+                <span><Icon name="shield" size={18} /> Paiement sécurisé SasPay</span>
                 <span><Icon name="award" size={18} /> Certificat vérifiable</span>
                 <span><Icon name="spark" size={18} /> Assistant IA intégré</span>
               </div>
             </div>
             <div className="hero-art">
-              <span className="orbit"><i /></span>
-              <span className="float-chip fc1"><b>10</b> formations</span>
-              <span className="float-chip fc2">Certificat vérifiable</span>
-              <span className="float-chip fc3">Assistant IA intégré</span>
-              <HeroArt />
+              <PresentationVideo />
             </div>
           </div>
-          <HeroMotion />
         </section>
 
-        <div className="marquee" aria-hidden="true"><div className="marquee-track">
-          {["Marketing digital","Intelligence artificielle","Vidéos IA","Affiches IA","Pinduoduo","1688","Facebook & Instagram","TikTok","Vente de formations","CapCut","Marketing digital","Intelligence artificielle","Vidéos IA","Affiches IA","Pinduoduo","1688","Facebook & Instagram","TikTok","Vente de formations","CapCut"].map((m,i)=><span key={i}>{m} ✦</span>)}
-        </div></div>
-        <section className="band">
+        {/* ===== Bandeau preuves réelles (jamais les faux chiffres maquettes) ===== */}
+        <section className="band stats-band" aria-label="HICFND ACADEMIA en chiffres réels">
           <div className="band-in">
-            {([
-              ["laptop", "Formations pratiques", "Axées sur les résultats"],
-              ["users", "Formateurs experts", "Professionnels du domaine"],
-              ["clock", "Apprentissage flexible", "À votre rythme, partout"],
-              ["chat", "Communauté active", "Échangez et progressez"],
-            ] as const).map(([ic, t, d]) => (
-              <div className="adv" key={t}>
-                <span className="ic"><Icon name={ic} size={32} /></span>
-                <div><b>{t}</b><p>{d}</p></div>
-              </div>
-            ))}
+            <div className="adv stat-real">
+              <span className="ic"><Icon name="grad" size={34} /></span>
+              <div><b><span data-count="10">10</span></b><p>Formations au catalogue</p></div>
+            </div>
+            <div className="adv stat-real">
+              <span className="ic"><Icon name="layers" size={34} /></span>
+              <div><b><span data-count="2">2</span> packs</b><p>60 000 et 150 000 FCFA, dont le VIP certifié</p></div>
+            </div>
+            <div className="adv stat-real">
+              <span className="ic"><Icon name="award" size={34} /></span>
+              <div><b>Certificat</b><p>Numéro unique, vérifiable publiquement</p></div>
+            </div>
+            <div className="adv stat-real">
+              <span className="ic"><Icon name="shield" size={34} /></span>
+              <div><b>SasPay</b><p>Mobile money et carte, accès après confirmation</p></div>
+            </div>
           </div>
         </section>
 
+        {/* ===== Domaines réels ===== */}
         <section className="block" id="academie">
           <div className="wrap">
             <p className="kicker">NOS DOMAINES DE FORMATION</p>
-            <h2 className="title">Des compétences pour aujourd&apos;hui et pour demain</h2>
-            <p className="sub">Bienvenue dans une nouvelle génération de formation :
-              apprentissage pratique, innovation, accessibilité, accompagnement,
-              autonomie et excellence.</p>
-            <div className="grid grid-5">
-              {DOMAINES.map(([ic, t, d]) => (
-                <article className="card" key={t}>
+            <h2 className="title">Des formations complètes pour développer
+              tes compétences et atteindre tes objectifs</h2>
+            <p className="sub">Apprentissage pratique, innovation, accessibilité,
+              accompagnement, autonomie et excellence.</p>
+            <div className="grid domaines-grid">
+              {DOMAINES.map(([ic, t, d, href]) => (
+                <article className="card domain-card" key={t}>
                   <div className="ic"><Icon name={ic} size={29} /></div>
                   <h3>{t}</h3><p>{d}</p>
-                  <a className="more" href="/formations">Voir les formations →</a>
+                  <a className="more" href={href}>Voir les formations →</a>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
+        {/* ===== Catalogue réel, prix exacts ===== */}
         <section className="block cream" id="catalogue">
           <div className="wrap">
             <p className="kicker">CATALOGUE</p>
             <h2 className="title">Nos formations</h2>
-            <p className="sub">Inscrivez-vous d&apos;abord, puis choisissez vos formations.
-              Chaque formation achetée ouvre uniquement sa propre salle, avec ses cours,
-              sa discussion directe et l&apos;assistant IA.</p>
+            <p className="sub">Choisis tes formations ou un pack. Chaque formation
+              achetée ouvre uniquement sa propre salle, avec ses cours, sa
+              discussion directe et l&apos;assistant IA.</p>
             <div className="grid courses-grid">
               {FORMATIONS.map((f) => <CourseCard key={f.slug} f={f} />)}
             </div>
           </div>
         </section>
 
+        {/* ===== Formules ===== */}
         <section className="block formules" id="formules">
           <div className="wrap">
             <p className="kicker">NOS FORMULES D&apos;INSCRIPTION</p>
             <h2 className="title">Choisissez la formule qui correspond à vos objectifs</h2>
-            <p className="sub">Après votre inscription, choisissez librement votre formule.
+            <p className="sub">Tout le monde peut payer, même sans être déjà membre.
               Paiement sécurisé SasPay (mobile money et carte bancaire).</p>
             <div className="packs">
               <article className="pack">
@@ -222,6 +208,42 @@ export default function Page() {
           </div>
         </section>
 
+        {/* ===== Pourquoi / À propos ===== */}
+        <section className="block" id="apropos">
+          <div className="wrap">
+            <p className="kicker">POURQUOI CHOISIR HICFND ACADEMIA ?</p>
+            <h2 className="title">Rejoins une communauté d&apos;apprenants ambitieux</h2>
+            <p className="sub">Pas de promesses inventées : des salles réelles,
+              une discussion directe, un certificat vérifiable et un assistant
+              IA qui répond à partir des informations publiées.</p>
+            <div className="grid pourquoi-grid">
+              {POURQUOI.map(([ic, t, d]) => (
+                <article className="card why-card" key={t}>
+                  <div className="ic"><Icon name={ic} size={29} /></div>
+                  <h3>{t}</h3><p>{d}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Mission ===== */}
+        <section className="mission" aria-label="Notre mission">
+          <Laurels className="mission-laurel" />
+          <div className="wrap mission-in">
+            <div>
+              <p className="kicker left">NOTRE MISSION, TON IMPACT.</p>
+              <h2 className="mission-title">Un apprentissage qui change des vies.</h2>
+            </div>
+            <div className="mission-nums">
+              <div><b><span data-count="10">10</span></b><span>Formations réelles</span></div>
+              <div><b><span data-count="10">10</span></b><span>Salles dédiées</span></div>
+              <div><b><span data-count="2">2</span></b><span>Packs, dont le VIP certifié</span></div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Parcours ===== */}
         <section className="block" id="parcours">
           <div className="wrap">
             <p className="kicker">COMMENT ÇA MARCHE ?</p>
@@ -239,7 +261,24 @@ export default function Page() {
           </div>
         </section>
 
-        <section className="block" id="faq">
+        {/* ===== Témoignages : aucun avis inventé ===== */}
+        <section className="block cream" id="temoignages">
+          <div className="wrap">
+            <p className="kicker">ILS EN PARLERONT MIEUX QUE NOUS</p>
+            <h2 className="title">Des avis réels, quand ils seront réels</h2>
+            <p className="sub">HICFND ACADEMIA ne publie aucun témoignage inventé.
+              Les retours des apprenants apparaîtront ici après de vraies
+              formations suivies, avec leur accord. En attendant, juge sur les
+              preuves : catalogue, prix affichés et certificat vérifiable.</p>
+            <div className="proof-row">
+              <a className="btn btn-navy" href="/formations">Voir le catalogue réel</a>
+              <a className="btn btn-white" href="#certificat">Vérifier un certificat</a>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Ressources : FAQ + certificat ===== */}
+        <section className="block" id="ressources">
           <div className="wrap">
             <p className="kicker">QUESTIONS FRÉQUENTES</p>
             <h2 className="title">Tout ce qu&apos;il faut savoir</h2>
@@ -266,16 +305,33 @@ export default function Page() {
           </div>
         </section>
 
-        <section className="community">
-          <div className="wrap">
-            <p className="kicker">REJOIGNEZ UNE COMMUNAUTÉ D&apos;APPRENANTS AMBITIEUX</p>
-            <div className="counters">
-              <div className="counter"><b>10</b><span>Formations au catalogue</span></div>
-              <div className="counter"><b>10</b><span>Salles dédiées</span></div>
-              <div className="counter"><b>2</b><span>Packs, dont le VIP certifié</span></div>
-              <div className="counter"><b>1</b><span>Communauté, un chat complet</span></div>
+        {/* ===== CTA final maquette ===== */}
+        <section className="cta-final">
+          <Laurels className="cta-laurel" />
+          <div className="wrap cta-in">
+            <div className="cta-medal" aria-hidden="true">
+              <img src={LOGO_ACADEMIA} alt="" width={150} height={150} />
             </div>
-            <a className="btn btn-gold" href="/inscription">Rejoindre l&apos;académie maintenant</a>
+            <div className="cta-copy">
+              <h2>PRÊT À CHANGER TON AVENIR ?</h2>
+              <p>Rejoins l&apos;académie et accède à des formations pratiques
+                dès aujourd&apos;hui : marketing, IA, e-commerce et réseaux sociaux.</p>
+              <div className="hero-cta">
+                <a className="btn btn-navy" href="/inscription">Commencer maintenant <span aria-hidden="true">→</span></a>
+                <a className="btn btn-white" href="/formations">Explorer les formations</a>
+              </div>
+            </div>
+            <svg className="cta-books" viewBox="0 0 220 170" aria-hidden="true">
+              <ellipse cx="110" cy="152" rx="92" ry="12" fill="rgba(7,22,51,.16)" />
+              <rect x="38" y="118" width="144" height="26" rx="5" fill="#0d2150" />
+              <rect x="38" y="118" width="144" height="7" rx="3" fill="#d9b64a" />
+              <rect x="50" y="92" width="120" height="26" rx="5" fill="#f5ecd7" stroke="#d9b64a" />
+              <rect x="62" y="68" width="96" height="24" rx="5" fill="#16306e" />
+              <path d="M110 22 L178 48 L110 74 L42 48 Z" fill="#071633" />
+              <path d="M76 58 v26 c0 12 68 12 68 0 V58 L110 72 Z" fill="#0d2150" />
+              <path d="M178 48 v34" stroke="#d9b64a" strokeWidth="4" strokeLinecap="round" />
+              <circle cx="178" cy="88" r="6" fill="#d9b64a" />
+            </svg>
           </div>
         </section>
       </main>

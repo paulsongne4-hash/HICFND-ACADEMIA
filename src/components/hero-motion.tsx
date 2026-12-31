@@ -42,7 +42,7 @@ export function HeroMotion() {
       return;
     }
     setWebgl(true);
-    const hero = document.querySelector(".hero");
+    const hero = document.querySelector(".experience");
     if (!hero) return;
     const io = new IntersectionObserver(
       (entries) => setHeroVisible(entries[0]?.isIntersecting ?? true),
@@ -64,7 +64,7 @@ export function HeroMotion() {
           import("motion"),
         ]);
       if (cancelled) return;
-      const hero = document.querySelector<HTMLElement>(".hero");
+      const hero = document.querySelector<HTMLElement>(".experience");
       if (!hero) return;
       gsap.registerPlugin(ScrollTrigger);
       ScrollTrigger.config({ ignoreMobileResize: true });
@@ -86,9 +86,9 @@ export function HeroMotion() {
           if (reduced) return;
           hero.classList.add("hero-gsap", "hero-pinned");
 
-          const words = gsap.utils.toArray<HTMLElement>(".hero-giant span");
-          const chips = gsap.utils.toArray<HTMLElement>(".float-chip");
-          const eclats = gsap.utils.toArray<HTMLElement>(".hero .eclat");
+          const words = gsap.utils.toArray<HTMLElement>(".experience .hero-giant span");
+          const chips = gsap.utils.toArray<HTMLElement>(".experience .float-chip");
+          const eclats = gsap.utils.toArray<HTMLElement>(".experience .eclat");
 
           // Flottement calme des chips (rotation seule : le scrub garde x/y).
           chips.forEach((chip, i) => {
@@ -111,7 +111,7 @@ export function HeroMotion() {
             gsap.set(words[0], { autoAlpha: 1, x: 0, y: 0 });
             gsap.set([words[1], words[2]], { autoAlpha: 0, y: 90 });
           }
-          gsap.set(".hero-definition", {
+          gsap.set(".experience .hero-definition", {
             autoAlpha: 0,
             y: 64,
             rotateX: 16,
@@ -119,7 +119,7 @@ export function HeroMotion() {
             transformPerspective: 1100,
           });
           gsap.set(chips, { autoAlpha: 0, scale: 0.55, y: 46 });
-          gsap.set(".hero-logo-card", { transformPerspective: 1200 });
+          gsap.set(".experience .hero-logo-card", { transformPerspective: 1200 });
 
           /**
            * Chorégraphie épinglée en 3 actes (durée totale 3) :
@@ -150,33 +150,33 @@ export function HeroMotion() {
           tl
             // Barre de progression dorée + lueur de fond
             .fromTo(
-              ".hero-progress",
+              ".experience .hero-progress",
               { scaleX: 0 },
               { scaleX: 1, duration: 3 },
               0
             )
-            .to(".hero-glow", { opacity: 1, scale: 1.25, duration: 3 }, 0)
+            .to(".experience .hero-glow", { opacity: 1, scale: 1.25, duration: 3 }, 0)
             // Acte 1 → 2 : le décor prend le relais du texte
             .fromTo(
-              ".hero .badge",
+              ".experience .badge",
               { autoAlpha: 1, y: 0 },
               { autoAlpha: 0, y: -26, duration: 0.55 },
               0.35
             )
             .fromTo(
-              ".hero-line",
+              ".experience .hero-line",
               { autoAlpha: 1, y: 0 },
               { autoAlpha: 0.14, y: -38, stagger: 0.07, duration: 0.7 },
               0.45
             )
             .fromTo(
-              ".hero p.lead, .hero-points",
+              ".experience p.lead, .experience .hero-points",
               { autoAlpha: 1, y: 0 },
               { autoAlpha: 0, y: -24, duration: 0.6 },
               0.5
             )
             .to(
-              ".hero-logo-card",
+              ".experience .hero-logo-card",
               {
                 rotateY: 26,
                 rotateX: 7,
@@ -186,9 +186,9 @@ export function HeroMotion() {
               },
               0
             )
-            .to(".hero-halo", { scale: 1.32, opacity: 0.95, duration: 1.4 }, 0)
+            .to(".experience .hero-halo", { scale: 1.32, opacity: 0.95, duration: 1.4 }, 0)
             .to(
-              ".hero .orbit",
+              ".experience .orbit",
               { rotation: 140, scale: 1.14, duration: 2 },
               0
             )
@@ -219,7 +219,7 @@ export function HeroMotion() {
             )
             // Acte 2 : rotation 3D du médaillon, éclats en orbite lointaine
             .to(
-              ".hero-logo-card",
+              ".experience .hero-logo-card",
               {
                 rotateY: -16,
                 rotateX: -4,
@@ -240,7 +240,7 @@ export function HeroMotion() {
             )
             // Acte 3 : définition + retour du titre et des CTA
             .to(
-              ".hero-definition",
+              ".experience .hero-definition",
               {
                 autoAlpha: 1,
                 y: 0,
@@ -252,24 +252,24 @@ export function HeroMotion() {
               1.95
             )
             .to(
-              ".hero-logo-card",
+              ".experience .hero-logo-card",
               { rotateY: 0, rotateX: 0, y: mobile ? -118 : -26, scale: mobile ? 0.66 : 1.05, duration: 0.9 },
               2
             )
             .fromTo(
-              ".hero-line",
+              ".experience .hero-line",
               { autoAlpha: 0.14, y: -38 },
               { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.65 },
               2.1
             )
             .fromTo(
-              ".hero .badge",
+              ".experience .badge",
               { autoAlpha: 0, y: -26 },
               { autoAlpha: 1, y: 0, duration: 0.5 },
               2.2
             )
             .fromTo(
-              ".hero p.lead, .hero-points",
+              ".experience p.lead, .experience .hero-points",
               { autoAlpha: 0, y: -24 },
               { autoAlpha: mobile ? 0 : 1, y: 0, duration: 0.55 },
               2.25
@@ -283,7 +283,7 @@ export function HeroMotion() {
               2.1
             )
             .to(
-              ".hero-cta .btn",
+              ".experience .hero-cta .btn, .hero-maquette .hero-cta .btn, .cta-final .btn",
               { scale: 1.045, stagger: 0.08, duration: 0.32, yoyo: true, repeat: 1 },
               2.55
             )
@@ -302,11 +302,11 @@ export function HeroMotion() {
           // Parallaxe pointeur des chips (desktop, pointeur fin).
           let onMove: ((ev: PointerEvent) => void) | null = null;
           if (!mobile && window.matchMedia("(hover: hover)").matches) {
-            const giantX = gsap.quickTo(".hero-giant", "x", {
+            const giantX = gsap.quickTo(".experience .hero-giant", "x", {
               duration: 0.8,
               ease: "power3",
             });
-            const artX = gsap.quickTo(".hero-art", "x", {
+            const artX = gsap.quickTo(".experience .hero-art", "x", {
               duration: 0.7,
               ease: "power3",
             });
@@ -349,7 +349,7 @@ export function HeroMotion() {
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const { animate, hover, press } = motionLib;
         document
-          .querySelectorAll<HTMLElement>(".hero-cta .btn")
+          .querySelectorAll<HTMLElement>(".experience .hero-cta .btn, .hero-maquette .hero-cta .btn, .cta-final .btn")
           .forEach((btn) => {
             cleanups.push(
               press(btn, () => {

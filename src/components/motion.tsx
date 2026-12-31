@@ -7,16 +7,37 @@ export function Motion() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const els = document.querySelectorAll(
-      ".card:not(.course), .pack, .step, .adv, .faq-item, .counter, .cert-box, h2.title, .kicker, .sub"
+      ".card:not(.course), .pack, .step, .adv, .faq-item, .counter, .cert-box, h2.title, .kicker, .sub, .mission-nums > div, .cta-in > *, .proof-row"
     );
     els.forEach((el) => el.classList.add("reveal"));
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.04, rootMargin: "0px 0px 90px 0px" }
     );
     els.forEach((el) => io.observe(el));
+    // Filet de sécurité : aucun contenu ne reste pâle si l'observateur
+    // est retardé (téléphone lent, saut d'ancre direct).
+    const filet = window.setTimeout(
+      () => els.forEach((el) => el.classList.add("in")), 2800);
+
+    // Compteurs animés sur les chiffres réels uniquement (data-count).
+    const counters = document.querySelectorAll<HTMLElement>("[data-count]");
+    const cio = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const cible = Number(el.dataset.count || "0");
+      const debut = performance.now();
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - debut) / 1100);
+        el.textContent = String(Math.round(cible * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: 0.4 });
+    counters.forEach((el) => cio.observe(el));
 
     const art = document.querySelector<HTMLElement>(".hero-art");
     const hero = document.querySelector<HTMLElement>(".hero");
@@ -33,7 +54,7 @@ export function Motion() {
       });
     };
     hero?.addEventListener("pointermove", onMove, { passive: true });
-    return () => { io.disconnect(); hero?.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); cio.disconnect(); window.clearTimeout(filet); hero?.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf); };
   }, []);
   return null;
 }
