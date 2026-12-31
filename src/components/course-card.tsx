@@ -1,38 +1,60 @@
-import { CourseVisual, COURSE_DETAILS } from "@/components/course-visual";
+"use client";
+import { CourseVisual, COURSE_DETAILS, domaineDe } from "@/components/course-visual";
+import { useMe } from "@/components/me-client";
+import type { FormationPublique } from "@/lib/formations-server";
 
-type Formation = { slug: string; titre: string; prixNormal: number | null; prixPromo: number };
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 
-export function CourseCard({ f }: { f: Formation }) {
+// Carte formation de la charte : visuel, catégorie, prix barré/promo,
+// modules/leçons réels. CTA selon session : connecté → choisir,
+// propriétaire → son espace, visiteur → inscription (détail toujours
+// accessible).
+export function CourseCard({ f }: { f: FormationPublique }) {
+  const moi = useMe();
   const d = COURSE_DETAILS[f.slug];
-  const remise = f.prixNormal ? Math.round((1 - f.prixPromo / f.prixNormal) * 100) : 0;
+  const remise = f.prixNormal && f.prixNormal > f.prixPromo
+    ? Math.round((1 - f.prixPromo / f.prixNormal) * 100) : 0;
+  const inscrit = !!moi?.formations?.some((x) => x.slug === f.slug);
   return (
     <article className="card course">
-      <div className="cover">
+      <a className="cover" href={`/formations/${f.slug}`}
+        aria-label={`Voir le détail de ${f.titre}`}>
         <CourseVisual slug={f.slug} titre={f.titre} />
         {d && <span className="cover-tag">{d.tag}</span>}
         {remise > 0 && <span className="cover-off">-{remise}%</span>}
-      </div>
+      </a>
       <div className="body">
-        <h3>{f.titre}</h3>
-        <p>{d?.desc ?? "Formation pratique de HICFND ACADEMIA, avec sa salle dédiée, sa discussion directe et l'assistant IA."}</p>
-        {d && (
-          <ul className="course-points">
-            {d.points.map((p) => <li key={p}>{p}</li>)}
-          </ul>
-        )}
+        <p className="course-domain">{domaineDe(f.slug)}</p>
+        <h3><a href={`/formations/${f.slug}`}>{f.titre}</a></h3>
+        <p>{f.description || d?.desc || "Formation pratique de HICFND ACADEMIA, avec sa salle dédiée, sa discussion directe et l'assistant IA."}</p>
+        <p className="course-meta">
+          {f.modules} module{f.modules > 1 ? "s" : ""} · {f.lecons} leçon{f.lecons > 1 ? "s" : ""} publiée{f.lecons > 1 ? "s" : ""}
+        </p>
         <div className="price-row">
           <div>
-            {f.prixNormal && (
+            {f.prixNormal && f.prixNormal > f.prixPromo && (
               <span className="price-old">{fmt(f.prixNormal)} FCFA</span>
             )}
             <span className="price-now">{fmt(f.prixPromo)} <small>FCFA</small></span>
           </div>
-          <span className="price-note">Salle dédiée incluse</span>
+          {remise > 0 && <span className="price-off">-{remise} %</span>}
         </div>
-        <a className="btn btn-navy course-cta" href={`/choisir?formation=${f.slug}`}>
-          Rejoindre cette formation
-        </a>
+        <div className="course-ctas">
+          <a className="btn btn-white btn-sm" href={`/formations/${f.slug}`}>Détail</a>
+          {inscrit ? (
+            <a className="btn btn-navy btn-sm" href={`/salles/${f.slug}`}>
+              {moi?.estAdmin ? "Entrer dans la salle · gérer" : "Entrer dans ma salle"}
+            </a>
+          ) : moi?.estAdmin ? (
+            <a className="btn btn-navy btn-sm" href="/mon-espace">Ouvrir mon espace</a>
+          ) : moi?.connecte ? (
+            <a className="btn btn-navy btn-sm" href={`/choisir?formation=${f.slug}`}>
+              Rejoindre cette formation
+            </a>
+          ) : (
+            <a className="btn btn-navy btn-sm" href="/inscription">S&apos;inscrire</a>
+          )}
+        </div>
       </div>
     </article>
   );

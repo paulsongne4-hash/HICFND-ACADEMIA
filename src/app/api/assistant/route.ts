@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { BASE_CONNAISSANCES } from "@/lib/base-connaissances";
 import { formationsPubliees } from "@/lib/formations-server";
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { reponseSociale, MESSAGE_HORS_BASE } from "@/lib/assistant-social";
 
 // Assistant IA HICFND : répond à partir de la base de connaissances
 // officielle (Volume 1, fournie par le propriétaire) et des contenus
@@ -68,6 +69,10 @@ export async function POST(req: Request) {
   if (!question) {
     return NextResponse.json({ error: "Question vide" }, { status: 400 });
   }
+  const sociale = reponseSociale(question);
+  if (sociale?.pure) {
+    return NextResponse.json({ reponse: sociale.texte, sources: [] });
+  }
   const mots = motsCles(question);
   const corpus: Passage[] = [...BASE_CONNAISSANCES, ...(await passagesPublies())];
   const classes = corpus
@@ -76,8 +81,7 @@ export async function POST(req: Request) {
     .sort((a, b) => b.s - a.s);
   if (!classes.length || classes[0].s < 2) {
     return NextResponse.json({
-      reponse:
-        "Je réponds à partir de la base de connaissances officielle de HICFND et des contenus publiés par l'administration, et je n'ai pas cette information. L'administration pourra vous répondre directement dans la discussion de votre salle ou le chat de l'académie.",
+      reponse: MESSAGE_HORS_BASE,
       sources: [],
     });
   }
@@ -89,7 +93,8 @@ export async function POST(req: Request) {
     retenus.push(p);
     sectionsVues.add(p.section);
   }
-  const reponse = retenus.map((p) => p.texte).join("\n\n");
+  const corps = retenus.map((p) => p.texte).join("\n\n");
+  const reponse = sociale ? `${sociale.texte.split(". Je peux")[0]}.\n\n${corps}` : corps;
   return NextResponse.json({
     reponse,
     sources: retenus.map((p) => p.section),

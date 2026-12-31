@@ -1,8 +1,10 @@
-import { Shell, PageHero, Icon } from "@/components/ui";
+import { Icon } from "@/components/ui";
+import { AppShell, AppTitle } from "@/components/app-shell";
 import { estAdmin } from "@/lib/admin-guard";
 import { sessionCookie } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { supabaseSession } from "@/lib/supabase-ssr";
+import { FORMATIONS } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,7 @@ export default async function Page({
   const s = await sessionCookie();
   if (!profileId && s?.kind === "code") profileId = s.pid;
 
-  let titre = slug;
+  let titre = FORMATIONS.find((f) => f.slug === slug)?.titre ?? slug;
   let autorise = admin;
   let modules: { id: string; titre: string; epingle: boolean }[] = [];
   let lessons: { id: string; module_id: string; titre: string; contenu: string | null; epingle: boolean }[] = [];
@@ -87,13 +89,12 @@ export default async function Page({
   }
 
   return (
-    <Shell>
-      <PageHero
-        kicker="SALLE DE FORMATION"
+    <AppShell variant="member" active="mes-formations">
+      <AppTitle
         title={`Salle ${titre}`}
-        lead="Cours, ressources, annonces épinglées et discussion directe avec l'administration."
+        body="Cours, ressources, annonces épinglées et discussion directe avec l'administration."
       />
-      <main className="page wide">
+      <main>
         {erreurBase ? (
           <section className="panel">
             <p className="note">La salle est momentanément indisponible (base de
@@ -166,6 +167,6 @@ export default async function Page({
           </>
         )}
       </main>
-    </Shell>
+    </AppShell>
   );
 }

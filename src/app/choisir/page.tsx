@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { FORMATIONS as FORMATIONS_CONFIG } from "@/lib/config";
 type FormationChoix = { slug: string; titre: string; prixNormal: number | null; prixPromo: number };
 import { SimplePage } from "@/components/ui";
+import { AppShell, AppTitle } from "@/components/app-shell";
+import { useMe } from "@/components/me-client";
 import { COURSE_DETAILS } from "@/components/course-visual";
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
@@ -40,6 +42,8 @@ export default function Page() {
     const params = new URLSearchParams(window.location.search);
     const pre = params.get("formation");
     if (pre) setSel([pre]);
+    const prePack = params.get("pack");
+    if (prePack === "pack-essentiel" || prePack === "pack-integral") setPack(prePack);
     fetch("/api/public", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
@@ -50,15 +54,15 @@ export default function Page() {
       .catch(() => undefined);
   }, []);
 
-  // Pré-remplissage doux si déjà connecté (jamais obligatoire).
+  // Pré-remplissage doux si déjà connecté (session partagée, un seul
+  // appel /api/me par page ; jamais obligatoire pour payer).
+  const moi = useMe();
   useEffect(() => {
-    fetch("/api/me").then((r) => r.json()).then((d) => {
-      if (d?.connecte) {
-        if (d.nom) setNom((v) => v || d.nom);
-        if (d.email) setEmail((v) => v || d.email);
-      }
-    }).catch(() => undefined);
-  }, []);
+    if (moi?.connecte) {
+      if (moi.nom) setNom((v) => v || moi.nom || "");
+      if (moi.email) setEmail((v) => v || moi.email || "");
+    }
+  }, [moi]);
 
   // Retour depuis SasPay : vérification serveur du statut, le retour seul
   // ne prouve pas le paiement.
@@ -145,9 +149,7 @@ export default function Page() {
     } finally { setBusy(false); }
   }
 
-  return (
-    <SimplePage kicker="VOTRE PARCOURS" title="Choisir mes formations"
-      lead="Sélectionnez vos formations à la carte, ou un pack. Tout le monde peut payer ici, sans être déjà membre : votre compte est créé ou relié automatiquement. Paiement sécurisé SasPay (mobile money et carte bancaire).">
+  const contenu = (<>
       <div className="panel">
         {retour && <p className="auth-msg" role="status">{retour}{" "}
           <a href="/connexion"><b>Se connecter</b></a> · <a href="/mon-espace"><b>Mon espace</b></a></p>}
@@ -253,6 +255,22 @@ export default function Page() {
           Déjà membre ? Vous pouvez aussi <a href="/connexion"><b>vous connecter</b></a>,
           mais ce n&apos;est pas obligatoire pour payer.</p>
       </div>
+    </>);
+  // Connecté : shell étudiant sidebar, sans header/footer marketing.
+  // Visiteur : page publique (paiement ouvert à tout le monde).
+  if (moi?.connecte) {
+    return (
+      <AppShell variant="member" active="choisir">
+        <AppTitle title="Choisir mes formations"
+          body="Sélectionnez vos formations à la carte, ou un pack. Paiement sécurisé SasPay (mobile money et carte bancaire) : vos salles s'ouvrent après confirmation." />
+        {contenu}
+      </AppShell>
+    );
+  }
+  return (
+    <SimplePage kicker="VOTRE PARCOURS" title="Choisir mes formations"
+      lead="Sélectionnez vos formations à la carte, ou un pack. Tout le monde peut payer ici, sans être déjà membre : votre compte est créé ou relié automatiquement. Paiement sécurisé SasPay (mobile money et carte bancaire).">
+      {contenu}
     </SimplePage>
   );
 }

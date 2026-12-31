@@ -25,14 +25,19 @@ export async function POST(req: Request) {
     if (!slug || !titre || !Number.isFinite(prixPromo) || prixPromo < 0) {
       return NextResponse.json({ error: "Slug, titre et prix promo valides requis." }, { status: 400 });
     }
-    const { error } = await db.from("courses").upsert({
+    // Description : mise à jour UNIQUEMENT si le champ est envoyé.
+    // Masquer/publier ne doit jamais effacer la description existante.
+    const ligne: Record<string, unknown> = {
       slug, titre, prix_promo: prixPromo,
-      description: typeof body.description === "string" ? body.description.trim() || null : null,
       prix_normal: body.prix_normal === null || body.prix_normal === ""
         ? null : Number(body.prix_normal),
       publie: body.publie !== false,
       ordre: Number(body.ordre ?? 99),
-    }, { onConflict: "slug" });
+    };
+    if (typeof body.description === "string") {
+      ligne.description = body.description.trim() || null;
+    }
+    const { error } = await db.from("courses").upsert(ligne, { onConflict: "slug" });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     await journaliser("formation_modifiee", slug);
     return NextResponse.json({ ok: true });

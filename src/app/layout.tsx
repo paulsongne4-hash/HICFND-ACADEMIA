@@ -17,7 +17,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" data-theme="light" className={`${cinzel.variable} ${manrope.variable}`}>
+    <html lang="fr" className={`${cinzel.variable} ${manrope.variable}`}>
       <body>{children}</body>
     </html>
   );

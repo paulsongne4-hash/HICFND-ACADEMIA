@@ -5,6 +5,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { Motion } from "@/components/motion";
 import { LOGO_ACADEMIA } from "@/lib/logos";
 import { HICFND_SIGNIFICATION } from "@/lib/config";
+import { JoinLink } from "@/components/me-client";
 
 const PATHS: Record<string, string> = {
   megaphone: "M3 11v3l4 1 2 5h2l-2-5 9 4V5L7 9H3z M18 8a4 4 0 0 1 0 8",
@@ -106,7 +107,7 @@ export function Footer() {
           <div><h4>Contact</h4>
             <p>L&apos;équipe pédagogique répond aux membres depuis la
               discussion de leurs salles et le chat de l&apos;académie.</p>
-            <a className="btn btn-navy btn-sm" href="/inscription">Rejoindre l&apos;académie</a></div>
+            <JoinLink className="btn btn-navy btn-sm">Rejoindre l&apos;académie</JoinLink></div>
         </div>
         <p className="foot-slogan">APPRENDRE · ÉVOLUER · CONSTRUIRE SON AVENIR</p>
         <p className="copy">© {new Date().getFullYear()} HICFND ACADEMIA — Tous droits réservés.</p>

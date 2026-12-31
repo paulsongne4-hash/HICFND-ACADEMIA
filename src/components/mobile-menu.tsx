@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
+import { useMe, deconnexion } from "@/components/me-client";
 
-// Menu mobile identique au design approuvé ici : bouton hamburger à
-// droite, panneau blanc avec les liens et la connexion discrète.
+// Menu mobile du design approuvé ; connecté : Mon espace / Chat /
+// Gestion (propriétaire) / Déconnexion, jamais inscription.
 export function MobileMenu() {
   const [ouvert, setOuvert] = useState(false);
+  const moi = useMe();
+  const fermer = () => setOuvert(false);
   return (
     <div className="mobile-menu">
       <button type="button" className="burger" aria-expanded={ouvert}
@@ -18,13 +21,24 @@ export function MobileMenu() {
       </button>
       {ouvert && (
         <nav className="mobile-nav" aria-label="Menu">
-          <a href="/#accueil" onClick={() => setOuvert(false)}>Accueil</a>
-          <a href="/formations" onClick={() => setOuvert(false)}>Formations</a>
-          <a href="/#programmes" onClick={() => setOuvert(false)}>Programmes</a>
-          <a href="/#academie" onClick={() => setOuvert(false)}>Académie</a>
-          <a href="/#fonctionnement" onClick={() => setOuvert(false)}>Comment ça marche</a>
-          <a href="/#contact" onClick={() => setOuvert(false)}>Contact</a>
-          <p className="mobile-nav-auth">Déjà membre ? <a href="/connexion">Se connecter</a> · <a href="/inscription">S&apos;inscrire</a></p>
+          <a href="/#accueil" onClick={fermer}>Accueil</a>
+          <a href="/formations" onClick={fermer}>Formations</a>
+          <a href="/#programmes" onClick={fermer}>Programmes</a>
+          <a href="/#academie" onClick={fermer}>Académie</a>
+          <a href="/#fonctionnement" onClick={fermer}>Comment ça marche</a>
+          <a href="/#contact" onClick={fermer}>Contact</a>
+          <p className="mobile-nav-auth">
+            {moi?.connecte ? (
+              <>
+                <a href="/mon-espace">Mon espace</a>
+                {" · "}<a href="/chat">Chat de l&apos;académie</a>
+                {moi.estAdmin ? <>{" · "}<a href="/gestion">Gestion de l&apos;académie</a></> : null}
+                {" · "}<button type="button" className="btn-link mobile-nav-logout" onClick={deconnexion}>Déconnexion</button>
+              </>
+            ) : (
+              <>Déjà membre ? <a href="/connexion">Se connecter</a> · <a href="/inscription">S&apos;inscrire</a></>
+            )}
+          </p>
         </nav>
       )}
     </div>

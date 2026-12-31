@@ -4,6 +4,7 @@ import { Shell, Icon } from "@/components/ui";
 import { CertVerify } from "@/components/cert-verify";
 import { PresentationVideo } from "@/components/presentation-video";
 import { HeroAuthLine } from "@/components/hero-auth";
+import { JoinLink } from "@/components/me-client";
 import { HERO_ART } from "@/lib/hero-art";
 
 // Landing alignée sur le design testé et approuvé ici (artefact
@@ -91,7 +92,7 @@ export default async function Page() {
               </p>
               <div className="hero-cta">
                 <a className="btn btn-navy" href="/formations">Découvrir nos formations</a>
-                <a className="btn btn-white" href="/inscription">Rejoindre l&apos;académie</a>
+                <JoinLink className="btn btn-white">Rejoindre l&apos;académie</JoinLink>
               </div>
               <HeroAuthLine />
               <p className="hero-parcours">
@@ -131,7 +132,7 @@ export default async function Page() {
                 de l&apos;académie.</p>
               <div className="hero-cta">
                 <a className="btn btn-navy" href="/formations">Voir les formations</a>
-                <a className="btn btn-white" href="/inscription">Rejoindre l&apos;académie</a>
+                <JoinLink className="btn btn-white">Rejoindre l&apos;académie</JoinLink>
               </div>
             </div>
             <PresentationVideo />
@@ -242,7 +243,7 @@ export default async function Page() {
               <div className="counter"><b>+<span data-count={stats.certificats}>{stats.certificats}</span></b><span>Certificats délivrés</span></div>
             </div>
             <div className="community-cta">
-              <a className="btn btn-outline-light" href="/inscription">🚀 Rejoindre l&apos;académie maintenant</a>
+              <JoinLink className="btn btn-outline-light">🚀 Rejoindre l&apos;académie maintenant</JoinLink>
             </div>
           </div>
         </section>

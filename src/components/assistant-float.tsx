@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { LOGO_IA } from "@/lib/logos";
+import { reponseSociale, MESSAGE_HORS_BASE } from "@/lib/assistant-social";
 
 function LogoIA({ size = 52 }: { size?: number }) {
   return (
@@ -37,6 +38,11 @@ export function AssistantFloat() {
     if (!question) return;
     setQ("");
     setMsgs((m) => [...m, { de: "vous", texte: question }]);
+    const sociale = reponseSociale(question);
+    if (sociale?.pure) {
+      setMsgs((m) => [...m, { de: "ia", texte: sociale.texte }]);
+      return;
+    }
     // Base de connaissances officielle + contenus publiés (serveur).
     try {
       const r = await fetch("/api/assistant", {
@@ -52,7 +58,7 @@ export function AssistantFloat() {
       throw new Error("assistant indisponible");
     } catch {
       const found = REPONSES.find(([re]) => re.test(question));
-      setMsgs((m) => [...m, { de: "ia", texte: found ? found[1] : "Je réponds à partir de la base de connaissances officielle de HICFND et des contenus publiés par l'administration, et je n'ai pas cette information. L'administration pourra vous répondre directement dans votre salle ou le chat de l'académie." }]);
+      setMsgs((m) => [...m, { de: "ia", texte: found ? found[1] : MESSAGE_HORS_BASE }]);
     }
   }
   return (

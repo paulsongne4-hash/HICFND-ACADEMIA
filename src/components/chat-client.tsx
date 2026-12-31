@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui";
+import { useMe } from "@/components/me-client";
 
 const CHANNELS = [
   ["general", "général"],
@@ -16,6 +17,7 @@ const CHANNELS = [
 type Message = { id: string; auteur: string; texte: string; created_at: string };
 
 export function ChatClient() {
+  const moi = useMe();
   const [connecte, setConnecte] = useState<boolean | null>(null);
   const [sansAcces, setSansAcces] = useState(false);
   const [salon, setSalon] = useState<string>("general");
@@ -39,7 +41,11 @@ export function ChatClient() {
     }
   }, []);
 
-  useEffect(() => { charger(salon); }, [salon, charger]);
+  useEffect(() => {
+    if (!moi) return;
+    if (!moi.connecte) { setConnecte(false); return; }
+    charger(salon);
+  }, [salon, charger, moi]);
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
@@ -105,11 +111,16 @@ export function ChatClient() {
                 <p className="note">Aucun message pour le moment. Écrivez le premier !</p>
               )}
               {messages.map((m) => (
-                <p key={m.id} className="chat-msg">
-                  <b>{m.auteur}</b>{" "}
-                  <small>{new Date(m.created_at).toLocaleString("fr-FR")}</small>
-                  <br />{m.texte}
-                </p>
+                <div key={m.id} className="chat-msg">
+                  <span className="chat-avatar" aria-hidden="true">
+                    {m.auteur.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <div className="chat-msg-body">
+                    <b>{m.auteur}</b>{" "}
+                    <small>{new Date(m.created_at).toLocaleString("fr-FR")}</small>
+                    <p>{m.texte}</p>
+                  </div>
+                </div>
               ))}
             </div>
             {msg && <p className="auth-msg" role="status">{msg}</p>}

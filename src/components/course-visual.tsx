@@ -204,3 +204,20 @@ export const COURSE_DETAILS: Record<string, { desc: string; points: string[]; ta
     desc: "Montez des vidéos propres et dynamiques sur téléphone : coupes, textes, effets, sons et exports nets.",
     points: ["Montage pas à pas", "Effets et transitions", "Exports haute qualité"] },
 };
+
+// Catégories du catalogue (charte : catégories latérales). Une formation
+// ajoutée par l'administration sans catégorie connue tombe honnêtement
+// dans « Autres formations », jamais dans une catégorie inventée.
+export const DOMAINES: Record<string, string> = {
+  "marketing-digital": "Marketing digital",
+  "maitrise-ia": "Intelligence artificielle",
+  "videos-ia": "Création de vidéos avec l'IA",
+  "affiches-ia": "Création d'affiches et de visuels avec l'IA",
+  "pinduoduo": "Importation et commandes en Chine",
+  "1688": "Importation et commandes en Chine",
+  "facebook-instagram": "Réseaux sociaux",
+  "tiktok": "Réseaux sociaux",
+  "vente-formations": "Vente de formations en ligne",
+  "capcut": "Création de contenus",
+};
+export const domaineDe = (slug: string) => DOMAINES[slug] ?? "Autres formations";

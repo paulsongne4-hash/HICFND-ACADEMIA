@@ -1,7 +1,13 @@
+import { redirect } from "next/navigation";
 import { Shell, PageHero } from "@/components/ui";
+import { sessionServeur } from "@/lib/session-server";
 import { AuthPanel } from "@/components/auth-panel";
 
-export default function Page() {
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  // Déjà connecté : jamais de retour inscription/connexion.
+  if ((await sessionServeur()).connecte) redirect("/mon-espace");
   return (
     <Shell>
       <PageHero kicker="CONNEXION" title="Se connecter"

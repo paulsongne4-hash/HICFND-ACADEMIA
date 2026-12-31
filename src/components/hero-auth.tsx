@@ -1,23 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMe } from "@/components/me-client";
 
-// Ligne discrète sous les boutons du hero, comme le design approuvé :
-// connecté = « Vous êtes connecté · Mon espace », sinon petit lien
-// connexion/inscription. Aucun gros bouton dans le header.
+// Ligne discrète sous les boutons du hero, comme le design approuvé.
 export function HeroAuthLine() {
-  const [connecte, setConnecte] = useState<boolean | null>(null);
-  useEffect(() => {
-    let vivant = true;
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => r.json().catch(() => ({})))
-      .then((d) => { if (vivant) setConnecte(!!d.connecte); })
-      .catch(() => { if (vivant) setConnecte(false); });
-    return () => { vivant = false; };
-  }, []);
-  if (connecte) {
+  const moi = useMe();
+  if (moi?.connecte) {
     return (
       <p className="hero-auth-discret">
         Vous êtes connecté · <a href="/mon-espace">Mon espace</a>
+        {moi.estAdmin ? <> · <a href="/gestion">Gestion de l&apos;académie</a></> : null}
       </p>
     );
   }
