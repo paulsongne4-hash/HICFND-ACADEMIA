@@ -29,16 +29,31 @@ const REPONSES: [RegExp, string][] = [
 export function AssistantFloat() {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<{ de: string; texte: string }[]>([
-    { de: "ia", texte: "Bonjour, je suis l'assistant IA de HICFND ACADEMIA. Posez-moi vos questions sur les formations, les packs, l'inscription ou les certificats." },
+    { de: "ia", texte: "Bonjour, je suis l'assistant IA de HICFND ACADEMIA. Posez-moi vos questions sur les formations, les packs, l'inscription, les certificats, ou vos cours : je réponds à partir de la base de connaissances officielle de HICFND." },
   ]);
   const [q, setQ] = useState("");
-  function envoyer() {
+  async function envoyer() {
     const question = q.trim();
     if (!question) return;
-    const found = REPONSES.find(([re]) => re.test(question));
-    setMsgs((m) => [...m, { de: "vous", texte: question },
-      { de: "ia", texte: found ? found[1] : "Je réponds uniquement à partir des informations publiées de l'académie et je n'ai pas cette information. L'administration pourra vous répondre directement dans votre salle ou via les coordonnées publiées sur le site." }]);
     setQ("");
+    setMsgs((m) => [...m, { de: "vous", texte: question }]);
+    // Base de connaissances officielle + contenus publiés (serveur).
+    try {
+      const r = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.reponse) {
+        setMsgs((m) => [...m, { de: "ia", texte: d.reponse }]);
+        return;
+      }
+      throw new Error("assistant indisponible");
+    } catch {
+      const found = REPONSES.find(([re]) => re.test(question));
+      setMsgs((m) => [...m, { de: "ia", texte: found ? found[1] : "Je réponds à partir de la base de connaissances officielle de HICFND et des contenus publiés par l'administration, et je n'ai pas cette information. L'administration pourra vous répondre directement dans votre salle ou le chat de l'académie." }]);
+    }
   }
   return (
     <>
