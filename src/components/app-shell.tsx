@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AssistantFloat } from "@/components/assistant-float";
 import { Icon, Crest } from "@/components/ui";
 import { useMe, deconnexion } from "@/components/me-client";
@@ -25,6 +25,20 @@ export const MEMBER_NAV: NavItem[] = [
   { id: "assistance", label: "Assistance", icon: "megaphone", href: "/mon-espace?vue=assistance" },
   { id: "progression", label: "Ma progression", icon: "target", href: "/mon-espace?vue=progression" },
   { id: "notifications", label: "Notifications", icon: "spark", href: "/mon-espace?vue=notifications" },
+];
+
+
+// Application mobile SIMPLE (ordre propriétaire) : onglets essentiels
+// uniquement quand l'app installée est ouverte (standalone / TWA).
+// Le site web garde les 13 onglets approuvés, sans dilution.
+export const APP_NAV: NavItem[] = [
+  { id: "tableau-de-bord", label: "Tableau de bord", icon: "laptop", href: "/mon-espace" },
+  { id: "mes-formations", label: "Formations", icon: "grad", href: "/mon-espace?vue=mes-formations" },
+  { id: "salles", label: "Salles", icon: "book", href: "/mon-espace?vue=salles" },
+  { id: "chat", label: "Chat universel", icon: "chat", href: "/chat" },
+  { id: "seances-live", label: "Séances live", icon: "video", href: "/mon-espace?vue=seances-live" },
+  { id: "certificats", label: "Certificats", icon: "award", href: "/mon-espace?vue=certificats" },
+  { id: "parametres", label: "Paramètres", icon: "tools", href: "/mon-espace?vue=parametres" },
 ];
 
 // Gestion propriétaire : les 13 exacts de l'artefact approuvé, dans
@@ -58,7 +72,16 @@ export function AppShell({
   children: ReactNode;
 }) {
   const moi = useMe();
-  const nav = variant === "admin" ? ADMIN_NAV : MEMBER_NAV;
+  const [modeApp, setModeApp] = useState(false);
+  useEffect(() => {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+      document.referrer.startsWith("android-app://");
+    if (standalone) sessionStorage.setItem("hicfnd-mode-app", "1");
+    setModeApp(standalone || sessionStorage.getItem("hicfnd-mode-app") === "1");
+  }, []);
+  const nav = variant === "admin" ? ADMIN_NAV : modeApp ? APP_NAV : MEMBER_NAV;
   const initiale = (moi?.nom || moi?.email || "H").trim().charAt(0).toUpperCase();
   return (
     <div className="app-shell">
@@ -122,9 +145,11 @@ export function AppShell({
               </a>
             </>
           ) : null}
-          <a className="app-nav-link" href="/">
-            <Icon name="book" size={18} /><span>Retour au site</span>
-          </a>
+          {!modeApp ? (
+            <a className="app-nav-link" href="/">
+              <Icon name="book" size={18} /><span>Retour au site</span>
+            </a>
+          ) : null}
           {moi?.connecte ? (
             <button type="button" className="app-nav-link" onClick={deconnexion}>
               <Icon name="pen" size={18} /><span>Déconnexion</span>
